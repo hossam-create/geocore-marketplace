@@ -7,6 +7,8 @@ import React, {
   useState,
 } from "react";
 
+import { detectLocationByIP } from "@/utils/geo";
+
 export type ListingCategory =
   | "all"
   | "vehicles"
@@ -26,9 +28,12 @@ export interface Listing {
   title: string;
   description: string;
   price: number;
+  currency: string;
   category: ListingCategory;
   condition: ListingCondition;
   location: string;
+  lat?: number;
+  lon?: number;
   imageUrl?: string;
   sellerId: string;
   sellerName: string;
@@ -72,6 +77,7 @@ export interface User {
   id: string;
   name: string;
   email: string;
+  phone?: string;
   avatar?: string;
   location: string;
   joinedAt: string;
@@ -88,7 +94,12 @@ interface AppContextType {
   conversations: Conversation[];
   favorites: string[];
   isLoggedIn: boolean;
-  addListing: (listing: Omit<Listing, "id" | "createdAt" | "views" | "isFavorited">) => void;
+  activeCurrency: string;
+  setActiveCurrency: (code: string) => void;
+  detectedLocation: string;
+  addListing: (
+    listing: Omit<Listing, "id" | "createdAt" | "views" | "isFavorited">
+  ) => void;
   toggleFavorite: (listingId: string) => void;
   sendMessage: (conversationId: string, text: string) => void;
   startConversation: (listing: Listing) => string;
@@ -100,6 +111,7 @@ const MOCK_USER: User = {
   id: "user-1",
   name: "Ahmed Al-Rashid",
   email: "ahmed@example.com",
+  phone: "+971501234567",
   location: "Dubai, UAE",
   joinedAt: "2023-06-15",
   rating: 4.8,
@@ -116,9 +128,12 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Full service history, single owner, no accidents. All original parts. Comes with 2 years warranty remaining.",
     price: 185000,
+    currency: "AED",
     category: "vehicles",
     condition: "like-new",
     location: "Dubai, UAE",
+    lat: 25.2048,
+    lon: 55.2708,
     sellerId: "user-2",
     sellerName: "Khalid Motors",
     createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
@@ -134,6 +149,7 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Purchased 3 months ago. Like new condition, always used with case. Original box and accessories included.",
     price: 4200,
+    currency: "AED",
     category: "electronics",
     condition: "like-new",
     location: "Cairo, Egypt",
@@ -151,9 +167,12 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Rare vintage Submariner in collector grade condition. Papers and original bracelet intact. A true investment piece.",
     price: 0,
+    currency: "AED",
     category: "fashion",
     condition: "good",
     location: "Riyadh, KSA",
+    lat: 24.7136,
+    lon: 46.6753,
     sellerId: "user-4",
     sellerName: "GulfLux",
     createdAt: new Date(Date.now() - 3600000 * 5).toISOString(),
@@ -173,6 +192,7 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Used in home office. In excellent working condition, all adjustments function perfectly. No tears or stains.",
     price: 2800,
+    currency: "AED",
     category: "furniture",
     condition: "good",
     location: "Abu Dhabi, UAE",
@@ -190,6 +210,7 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Complete kit with 3 batteries, carrying case, ND filter set. Only 12 hours total flight time. Perfect for photography.",
     price: 0,
+    currency: "AED",
     category: "electronics",
     condition: "like-new",
     location: "Beirut, Lebanon",
@@ -211,9 +232,12 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Stunning views of Burj Khalifa, fully furnished, premium amenities. Available for annual or short-term lease.",
     price: 180000,
+    currency: "AED",
     category: "real-estate",
     condition: "new",
     location: "Downtown Dubai",
+    lat: 25.1972,
+    lon: 55.2744,
     sellerId: "user-7",
     sellerName: "PremiumProps",
     createdAt: new Date(Date.now() - 86400000 * 7).toISOString(),
@@ -229,6 +253,7 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "2022 model, carbon frame, Shimano Ultegra groupset. 1,200km ridden. Barely used, stored indoors.",
     price: 6500,
+    currency: "AED",
     category: "sports",
     condition: "like-new",
     location: "Amman, Jordan",
@@ -246,6 +271,7 @@ const MOCK_LISTINGS: Listing[] = [
     description:
       "Disc edition PS5 with 3 controllers, charging dock, and 5 games. All in original packaging.",
     price: 0,
+    currency: "AED",
     category: "electronics",
     condition: "good",
     location: "Kuwait City",
@@ -339,12 +365,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [favorites, setFavorites] = useState<string[]>(
     MOCK_LISTINGS.filter((l) => l.isFavorited).map((l) => l.id)
   );
+  const [activeCurrency, setActiveCurrencyState] = useState("AED");
+  const [detectedLocation, setDetectedLocation] = useState("Dubai, UAE");
 
   const user = MOCK_USER;
   const isLoggedIn = true;
 
   useEffect(() => {
-    const loadData = async () => {
+    const init = async () => {
       try {
         const savedFavs = await AsyncStorage.getItem("favorites");
         if (savedFavs) setFavorites(JSON.parse(savedFavs));
@@ -358,9 +386,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             return [...MOCK_LISTINGS, ...newOnes];
           });
         }
+
+        const savedCurrency = await AsyncStorage.getItem("activeCurrency");
+        if (savedCurrency) setActiveCurrencyState(savedCurrency);
+
+        const ipInfo = await detectLocationByIP();
+        if (ipInfo?.city && ipInfo?.country) {
+          setDetectedLocation(`${ipInfo.city}, ${ipInfo.country}`);
+        }
       } catch {}
     };
-    loadData();
+    init();
+  }, []);
+
+  const setActiveCurrency = useCallback(async (code: string) => {
+    setActiveCurrencyState(code);
+    await AsyncStorage.setItem("activeCurrency", code);
   }, []);
 
   const toggleFavorite = useCallback(
@@ -375,7 +416,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   );
 
   const addListing = useCallback(
-    async (listingData: Omit<Listing, "id" | "createdAt" | "views" | "isFavorited">) => {
+    async (
+      listingData: Omit<Listing, "id" | "createdAt" | "views" | "isFavorited">
+    ) => {
       const newListing: Listing = {
         ...listingData,
         id: `l-${Date.now()}`,
@@ -396,7 +439,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const startConversation = useCallback(
     (listing: Listing) => {
       const existing = conversations.find(
-        (c) => c.listingId === listing.id && c.otherUserId === listing.sellerId
+        (c) =>
+          c.listingId === listing.id && c.otherUserId === listing.sellerId
       );
       if (existing) return existing.id;
 
@@ -467,6 +511,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         conversations,
         favorites,
         isLoggedIn,
+        activeCurrency,
+        setActiveCurrency,
+        detectedLocation,
         addListing,
         toggleFavorite,
         sendMessage,
