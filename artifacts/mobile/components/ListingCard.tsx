@@ -116,10 +116,10 @@ export default function ListingCard({ listing, compact = false }: ListingCardPro
               <View style={styles.auctionRow}>
                 <View>
                   <Text style={[styles.bidLabel, { color: colors.textTertiary }]}>
-                    Current bid
+                    {listing.auctionType === "dutch" ? "Current price" : listing.auctionType === "reverse" ? "Leading bid" : "Current bid"}
                   </Text>
                   <Text style={[styles.price, { color: colors.tint }]}>
-                    {formatPrice(listing.currentBid ?? 0)}
+                    {formatPrice(listing.currentBid ?? 0, listing.currency ?? "AED")}
                   </Text>
                 </View>
                 {timeLeft && (
@@ -133,7 +133,7 @@ export default function ListingCard({ listing, compact = false }: ListingCardPro
               </View>
             ) : (
               <Text style={[styles.price, { color: colors.tint }]}>
-                {formatPrice(listing.price)}
+                {formatPrice(listing.price, listing.currency ?? "AED")}
               </Text>
             )}
 

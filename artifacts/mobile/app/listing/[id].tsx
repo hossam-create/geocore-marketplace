@@ -8,7 +8,9 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
+  Switch,
   Text,
+  TextInput,
   View,
   useColorScheme,
 } from "react-native";
@@ -37,6 +39,8 @@ export default function ListingDetailScreen() {
   const listing = listings.find((l) => l.id === id);
   const isFav = favorites.includes(id ?? "");
   const [bidAmount, setBidAmount] = useState("");
+  const [autoBid, setAutoBid] = useState(false);
+  const [autoBidMax, setAutoBidMax] = useState("");
 
   if (!listing) {
     return (
@@ -51,10 +55,21 @@ export default function ListingDetailScreen() {
     );
   }
 
+  const currency = listing.currency ?? "AED";
+
   const timeLeft =
     listing.isAuction && listing.auctionEndsAt
       ? getAuctionTimeLeft(listing.auctionEndsAt)
       : null;
+
+  const isEndingSoon = listing.auctionEndsAt
+    ? new Date(listing.auctionEndsAt).getTime() - Date.now() < 5 * 60 * 1000
+    : false;
+
+  const minNextBid =
+    listing.auctionType === "reverse"
+      ? (listing.currentBid ?? 0) + 50
+      : (listing.currentBid ?? 0) + 100;
 
   const handleContact = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -68,11 +83,39 @@ export default function ListingDetailScreen() {
   };
 
   const handleBid = () => {
+    const amount = bidAmount ? parseFloat(bidAmount) : minNextBid;
+    if (amount < minNextBid) {
+      Alert.alert(
+        "Bid too low",
+        `Minimum bid is ${formatPrice(minNextBid, currency)}`
+      );
+      return;
+    }
+    if (autoBid && autoBidMax) {
+      const max = parseFloat(autoBidMax);
+      if (max < amount) {
+        Alert.alert("Invalid auto-bid", "Max auto-bid must be ≥ your bid.");
+        return;
+      }
+    }
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    const msg = autoBid && autoBidMax
+      ? `Bid of ${formatPrice(amount, currency)} placed.\nAuto-bid active up to ${formatPrice(parseFloat(autoBidMax), currency)}.`
+      : `Your bid of ${formatPrice(amount, currency)} has been placed.`;
+    Alert.alert("Bid Placed ⚡", msg, [{ text: "Great!" }]);
+    setBidAmount("");
+  };
+
+  const handleReport = () => {
     Alert.alert(
-      "Bid Placed",
-      `Your bid of ${formatPrice(listing.currentBid! + 100)} has been placed successfully.`,
-      [{ text: "Great!" }]
+      "Report Listing",
+      "Why are you reporting this listing?",
+      [
+        { text: "Spam or scam", onPress: () => Alert.alert("Reported", "Thank you. We'll review this within 24 hours.") },
+        { text: "Misleading description", onPress: () => Alert.alert("Reported", "Thank you. We'll review this within 24 hours.") },
+        { text: "Prohibited item", onPress: () => Alert.alert("Reported", "Thank you. We'll review this within 24 hours.") },
+        { text: "Cancel", style: "cancel" },
+      ]
     );
   };
 
@@ -113,6 +156,15 @@ export default function ListingDetailScreen() {
               />
             </Pressable>
             <Pressable
+              onPress={handleReport}
+              style={({ pressed }) => [
+                styles.circleBtn,
+                { backgroundColor: "rgba(0,0,0,0.4)", opacity: pressed ? 0.7 : 1 },
+              ]}
+            >
+              <Feather name="flag" size={18} color="#fff" />
+            </Pressable>
+            <Pressable
               style={({ pressed }) => [
                 styles.circleBtn,
                 { backgroundColor: "rgba(0,0,0,0.4)", opacity: pressed ? 0.7 : 1 },
@@ -143,10 +195,14 @@ export default function ListingDetailScreen() {
           {listing.isAuction ? (
             <View style={styles.bidInfo}>
               <Text style={[styles.bidLabel, { color: colors.textTertiary }]}>
-                Current bid
+                {listing.auctionType === "dutch"
+                  ? "Current price (dropping)"
+                  : listing.auctionType === "reverse"
+                  ? "Leading bid (rising)"
+                  : "Current bid"}
               </Text>
               <Text style={[styles.price, { color: colors.tint }]}>
-                {formatPrice(listing.currentBid ?? 0)}
+                {formatPrice(listing.currentBid ?? 0, currency)}
               </Text>
               <Text style={[styles.bidCount, { color: colors.textTertiary }]}>
                 {listing.bidCount} bids
@@ -154,10 +210,72 @@ export default function ListingDetailScreen() {
             </View>
           ) : (
             <Text style={[styles.price, { color: colors.tint }]}>
-              {formatPrice(listing.price)}
+              {formatPrice(listing.price, currency)}
             </Text>
           )}
         </View>
+
+        {listing.isAuction && listing.auctionType && listing.auctionType !== "standard" && (
+          <View
+            style={[
+              styles.auctionTypeBanner,
+              {
+                backgroundColor:
+                  listing.auctionType === "dutch" ? "#FFF7ED" : "#F0FDF4",
+                borderColor:
+                  listing.auctionType === "dutch" ? "#FB923C" : "#34D399",
+              },
+            ]}
+          >
+            <Feather
+              name={listing.auctionType === "dutch" ? "trending-down" : "trending-up"}
+              size={16}
+              color={listing.auctionType === "dutch" ? "#92400E" : "#065F46"}
+            />
+            <View style={{ flex: 1 }}>
+              <Text
+                style={[
+                  styles.auctionTypeTitle,
+                  {
+                    color:
+                      listing.auctionType === "dutch" ? "#92400E" : "#065F46",
+                  },
+                ]}
+              >
+                {listing.auctionType === "dutch"
+                  ? "Dutch Auction — Price Drops Over Time"
+                  : "Reverse Auction — Lowest Bid Wins"}
+              </Text>
+              <Text
+                style={[
+                  styles.auctionTypeDesc,
+                  {
+                    color:
+                      listing.auctionType === "dutch" ? "#B45309" : "#047857",
+                  },
+                ]}
+              >
+                {listing.auctionType === "dutch"
+                  ? "The price decreases periodically. Buy now before it sells to another bidder."
+                  : "Bid below competitors. The seller accepts the lowest qualifying bid when time expires."}
+              </Text>
+            </View>
+          </View>
+        )}
+
+        {isEndingSoon && listing.isAuction && (
+          <View
+            style={[
+              styles.antiSnipeBanner,
+              { backgroundColor: "#FEF2F2", borderColor: "#FCA5A5" },
+            ]}
+          >
+            <Feather name="shield" size={15} color="#991B1B" />
+            <Text style={styles.antiSnipeText}>
+              Anti-sniping active — a bid placed in the last 5 minutes extends the auction by 5 minutes.
+            </Text>
+          </View>
+        )}
 
         <View style={styles.badges}>
           <View
@@ -188,6 +306,13 @@ export default function ListingDetailScreen() {
               <Text style={[styles.badgeText, { color: colors.tint }]}>Featured</Text>
             </View>
           )}
+
+          <View style={[styles.badge, { backgroundColor: colors.backgroundTertiary }]}>
+            <Feather name="tag" size={11} color={colors.textTertiary} />
+            <Text style={[styles.badgeText, { color: colors.textTertiary }]}>
+              {currency}
+            </Text>
+          </View>
         </View>
 
         <View style={[styles.metaRow, { borderColor: colors.border }]}>
@@ -235,7 +360,13 @@ export default function ListingDetailScreen() {
           </View>
         )}
 
-        <View
+        <Pressable
+          onPress={() =>
+            router.push({
+              pathname: "/reviews/[userId]",
+              params: { userId: listing.sellerId, name: listing.sellerName },
+            })
+          }
           style={[
             styles.sellerCard,
             { backgroundColor: colors.backgroundSecondary, borderColor: colors.border },
@@ -248,14 +379,24 @@ export default function ListingDetailScreen() {
             <Text style={[styles.sellerName, { color: colors.text }]}>
               {listing.sellerName}
             </Text>
-            <Text style={[styles.sellerSub, { color: colors.textTertiary }]}>
-              Trusted seller
-            </Text>
+            <View style={styles.sellerRatingRow}>
+              {[1, 2, 3, 4, 5].map((s) => (
+                <Feather
+                  key={s}
+                  name="star"
+                  size={11}
+                  color={s <= 4 ? "#F59E0B" : colors.border}
+                />
+              ))}
+              <Text style={[styles.sellerSub, { color: colors.textTertiary }]}>
+                4.8 · See reviews
+              </Text>
+            </View>
           </View>
           <Feather name="chevron-right" size={18} color={colors.textTertiary} />
-        </View>
+        </Pressable>
 
-        <View style={{ height: isWeb ? 120 : 140 }} />
+        <View style={{ height: isWeb ? 120 : 160 }} />
       </ScrollView>
 
       <View
@@ -269,30 +410,78 @@ export default function ListingDetailScreen() {
         ]}
       >
         {listing.isAuction ? (
-          <View style={styles.bidRow}>
-            <View
-              style={[
-                styles.bidInputContainer,
-                { backgroundColor: colors.backgroundTertiary, flex: 1 },
-              ]}
-            >
-              <Text style={[styles.bidPrefix, { color: colors.textTertiary }]}>
-                AED
-              </Text>
-              <Text style={[styles.bidInputText, { color: colors.text }]}>
-                {(listing.currentBid ?? 0) + 100}
-              </Text>
+          <View style={styles.auctionActions}>
+            <View style={styles.bidRow}>
+              <View
+                style={[
+                  styles.bidInputContainer,
+                  { backgroundColor: colors.backgroundTertiary, flex: 1 },
+                ]}
+              >
+                <Text style={[styles.bidPrefix, { color: colors.textTertiary }]}>
+                  {currency}
+                </Text>
+                <TextInput
+                  style={[styles.bidInput, { color: colors.text }]}
+                  placeholder={String(minNextBid)}
+                  placeholderTextColor={colors.textTertiary}
+                  value={bidAmount}
+                  onChangeText={setBidAmount}
+                  keyboardType="numeric"
+                />
+              </View>
+              <Pressable
+                onPress={handleBid}
+                style={({ pressed }) => [
+                  styles.bidBtn,
+                  { backgroundColor: colors.tint, opacity: pressed ? 0.85 : 1 },
+                ]}
+              >
+                <Feather name="zap" size={16} color="#fff" />
+                <Text style={styles.bidBtnText}>Place Bid</Text>
+              </Pressable>
             </View>
-            <Pressable
-              onPress={handleBid}
-              style={({ pressed }) => [
-                styles.bidBtn,
-                { backgroundColor: colors.tint, opacity: pressed ? 0.85 : 1 },
-              ]}
-            >
-              <Feather name="zap" size={16} color="#fff" />
-              <Text style={styles.bidBtnText}>Place Bid</Text>
-            </Pressable>
+
+            <View style={styles.autoBidRow}>
+              <View>
+                <Text style={[styles.autoBidLabel, { color: colors.text }]}>
+                  Auto-bid proxy
+                </Text>
+                <Text style={[styles.autoBidHint, { color: colors.textTertiary }]}>
+                  Automatically outbid others up to your max
+                </Text>
+              </View>
+              <Switch
+                value={autoBid}
+                onValueChange={(v) => {
+                  Haptics.selectionAsync();
+                  setAutoBid(v);
+                }}
+                trackColor={{ false: colors.border, true: colors.tint }}
+                thumbColor="#fff"
+              />
+            </View>
+
+            {autoBid && (
+              <View
+                style={[
+                  styles.autoBidInput,
+                  { backgroundColor: colors.backgroundTertiary },
+                ]}
+              >
+                <Text style={[styles.bidPrefix, { color: colors.textTertiary }]}>
+                  Max {currency}
+                </Text>
+                <TextInput
+                  style={[styles.bidInput, { color: colors.text, flex: 1 }]}
+                  placeholder="e.g. 5000"
+                  placeholderTextColor={colors.textTertiary}
+                  value={autoBidMax}
+                  onChangeText={setAutoBidMax}
+                  keyboardType="numeric"
+                />
+              </View>
+            )}
           </View>
         ) : listing.sellerId !== user.id ? (
           <View style={styles.actionRow}>
@@ -311,6 +500,22 @@ export default function ListingDetailScreen() {
                 styles.offerBtn,
                 { borderColor: colors.tint, opacity: pressed ? 0.8 : 1 },
               ]}
+              onPress={() =>
+                Alert.alert(
+                  "Make Offer",
+                  `Send the seller a price offer for ${formatPrice(listing.price, currency)}`,
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    {
+                      text: "Send Offer",
+                      onPress: () => {
+                        const convId = startConversation(listing);
+                        router.push({ pathname: "/conversation/[id]", params: { id: convId } });
+                      },
+                    },
+                  ]
+                )
+              }
             >
               <Text style={[styles.offerBtnText, { color: colors.tint }]}>
                 Make Offer
@@ -421,9 +626,43 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
+  auctionTypeBanner: {
+    flexDirection: "row",
+    gap: 10,
+    padding: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: "flex-start",
+  },
+  auctionTypeTitle: {
+    fontSize: 13,
+    fontFamily: "Inter_600SemiBold",
+    marginBottom: 2,
+  },
+  auctionTypeDesc: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    lineHeight: 18,
+  },
+  antiSnipeBanner: {
+    flexDirection: "row",
+    gap: 8,
+    padding: 10,
+    borderRadius: 10,
+    borderWidth: 1,
+    alignItems: "center",
+  },
+  antiSnipeText: {
+    flex: 1,
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    color: "#991B1B",
+    lineHeight: 18,
+  },
   badges: {
     flexDirection: "row",
     gap: 8,
+    flexWrap: "wrap",
   },
   badge: {
     flexDirection: "row",
@@ -504,14 +743,82 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
   },
+  sellerRatingRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 2,
+    marginTop: 3,
+  },
   sellerSub: {
-    fontSize: 12,
+    fontSize: 11,
     fontFamily: "Inter_400Regular",
+    marginLeft: 4,
   },
   bottomBar: {
     borderTopWidth: 1,
     paddingHorizontal: 16,
     paddingTop: 12,
+  },
+  auctionActions: {
+    gap: 10,
+  },
+  bidRow: {
+    flexDirection: "row",
+    gap: 10,
+  },
+  bidInputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 4,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    height: 50,
+  },
+  bidPrefix: {
+    fontSize: 13,
+    fontFamily: "Inter_500Medium",
+  },
+  bidInput: {
+    flex: 1,
+    fontSize: 16,
+    fontFamily: "Inter_700Bold",
+  },
+  bidBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    paddingHorizontal: 20,
+    paddingVertical: 14,
+    borderRadius: 12,
+  },
+  bidBtnText: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
+    color: "#fff",
+  },
+  autoBidRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  autoBidLabel: {
+    fontSize: 14,
+    fontFamily: "Inter_600SemiBold",
+  },
+  autoBidHint: {
+    fontSize: 11,
+    fontFamily: "Inter_400Regular",
+    marginTop: 1,
+  },
+  autoBidInput: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 14,
+    borderRadius: 12,
+    height: 46,
   },
   actionRow: {
     flexDirection: "row",
@@ -540,39 +847,6 @@ const styles = StyleSheet.create({
   offerBtnText: {
     fontSize: 15,
     fontFamily: "Inter_600SemiBold",
-  },
-  bidRow: {
-    flexDirection: "row",
-    gap: 10,
-  },
-  bidInputContainer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    paddingHorizontal: 14,
-    borderRadius: 12,
-  },
-  bidPrefix: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  bidInputText: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-  },
-  bidBtn: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    gap: 6,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    borderRadius: 12,
-  },
-  bidBtnText: {
-    fontSize: 15,
-    fontFamily: "Inter_600SemiBold",
-    color: "#fff",
   },
   ownerRow: {
     flexDirection: "row",

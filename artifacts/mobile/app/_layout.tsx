@@ -60,6 +60,10 @@ function RootLayoutNav() {
         name="help"
         options={{ presentation: "card", animation: "slide_from_right" }}
       />
+      <Stack.Screen
+        name="reviews/[userId]"
+        options={{ presentation: "card", animation: "slide_from_right" }}
+      />
     </Stack>
   );
 }
