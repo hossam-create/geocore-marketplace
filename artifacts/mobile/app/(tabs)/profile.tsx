@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React from "react";
 import {
+  Alert,
   Platform,
   Pressable,
   ScrollView,
@@ -15,6 +16,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Colors from "@/constants/colors";
 import { useAppContext } from "@/context/AppContext";
+import { useAuthStore } from "@/store/authStore";
 import { formatPrice } from "@/utils/format";
 
 const MENU_ITEMS = [
@@ -32,7 +34,35 @@ export default function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const isWeb = Platform.OS === "web";
   const topPad = isWeb ? 67 : insets.top;
-  const { user, listings, favorites } = useAppContext();
+  const { user: mockUser, listings, favorites } = useAppContext();
+  const { user: authUser, isAuthenticated, logout } = useAuthStore();
+
+  const user = authUser
+    ? {
+        ...mockUser,
+        id: authUser.id,
+        name: authUser.name,
+        email: authUser.email,
+        location: authUser.location ?? mockUser.location,
+        isVerified: authUser.isVerified ?? false,
+        rating: authUser.rating ?? mockUser.rating,
+        totalSales: authUser.totalSales ?? mockUser.totalSales,
+        balance: authUser.balance ?? mockUser.balance,
+      }
+    : mockUser;
+
+  const handleLogout = () => {
+    Alert.alert("Sign Out", "Are you sure you want to sign out?", [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Sign Out",
+        style: "destructive",
+        onPress: async () => {
+          await logout();
+        },
+      },
+    ]);
+  };
 
   const myListings = listings.filter((l) => l.sellerId === user.id);
 
@@ -141,6 +171,41 @@ export default function ProfileScreen() {
         <Text style={[styles.memberSince, { color: colors.textTertiary }]}>
           Member since {new Date(user.joinedAt).toLocaleDateString("en-AE", { month: "long", year: "numeric" })}
         </Text>
+
+        {isAuthenticated ? (
+          <Pressable
+            onPress={handleLogout}
+            style={({ pressed }) => [
+              styles.authBtn,
+              {
+                borderColor: colors.error,
+                opacity: pressed ? 0.8 : 1,
+              },
+            ]}
+          >
+            <Feather name="log-out" size={16} color={colors.error} />
+            <Text style={[styles.authBtnText, { color: colors.error }]}>
+              Sign Out
+            </Text>
+          </Pressable>
+        ) : (
+          <Pressable
+            onPress={() => router.push("/login")}
+            style={({ pressed }) => [
+              styles.authBtn,
+              {
+                backgroundColor: "#0071CE",
+                borderColor: "#0071CE",
+                opacity: pressed ? 0.85 : 1,
+              },
+            ]}
+          >
+            <Feather name="log-in" size={16} color="#fff" />
+            <Text style={[styles.authBtnText, { color: "#fff" }]}>
+              Sign In / Register
+            </Text>
+          </Pressable>
+        )}
 
         <View style={{ height: isWeb ? 34 : 100 }} />
       </ScrollView>
@@ -300,5 +365,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontFamily: "Inter_400Regular",
     marginBottom: 8,
+  },
+  authBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 8,
+    marginHorizontal: 16,
+    marginBottom: 12,
+    paddingVertical: 14,
+    borderRadius: 12,
+    borderWidth: 1.5,
+  },
+  authBtnText: {
+    fontSize: 15,
+    fontFamily: "Inter_600SemiBold",
   },
 });
