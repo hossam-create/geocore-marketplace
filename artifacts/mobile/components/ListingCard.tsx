@@ -18,7 +18,7 @@ import Animated, {
 import Colors from "@/constants/colors";
 import type { Listing } from "@/context/AppContext";
 import { useAppContext } from "@/context/AppContext";
-import { formatPrice, formatRelativeTime, getAuctionTimeLeft } from "@/utils/format";
+import { formatPrice, getAuctionTimeLeft } from "@/utils/format";
 
 interface ListingCardProps {
   listing: Listing;
@@ -27,15 +27,11 @@ interface ListingCardProps {
 
 function HeartButton({ listing }: { listing: Listing }) {
   const { favorites, toggleFavorite } = useAppContext();
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? "light"];
   const isFav = favorites.includes(listing.id);
   const scale = useSharedValue(1);
-
   const animStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
-
   const handlePress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     scale.value = withSpring(1.3, { damping: 3 }, () => {
@@ -43,14 +39,13 @@ function HeartButton({ listing }: { listing: Listing }) {
     });
     toggleFavorite(listing.id);
   };
-
   return (
     <Pressable onPress={handlePress} hitSlop={8} style={styles.heartBtn}>
       <Animated.View style={animStyle}>
         <Ionicons
           name={isFav ? "heart" : "heart-outline"}
-          size={20}
-          color={isFav ? "#EF4444" : colors.textTertiary}
+          size={18}
+          color={isFav ? "#E53935" : "rgba(0,0,0,0.35)"}
         />
       </Animated.View>
     </Pressable>
@@ -60,215 +55,238 @@ function HeartButton({ listing }: { listing: Listing }) {
 export default function ListingCard({ listing, compact = false }: ListingCardProps) {
   const colorScheme = useColorScheme();
   const colors = Colors[colorScheme ?? "light"];
+  const currency = listing.currency ?? "AED";
+
+  const timeLeft =
+    listing.isAuction && listing.auctionEndsAt
+      ? getAuctionTimeLeft(listing.auctionEndsAt)
+      : null;
 
   const handlePress = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     router.push({ pathname: "/listing/[id]", params: { id: listing.id } });
   };
 
-  const isAuction = listing.isAuction;
-  const timeLeft = isAuction && listing.auctionEndsAt
-    ? getAuctionTimeLeft(listing.auctionEndsAt)
-    : null;
-
-  return (
-    <Pressable onPress={handlePress}>
-      {({ pressed }) => (
-        <View
-          style={[
-            styles.card,
-            compact ? styles.cardCompact : styles.cardFull,
-            { backgroundColor: colors.card, borderColor: colors.border },
-            pressed && styles.pressed,
-          ]}
-        >
+  if (compact) {
+    return (
+      <Pressable
+        onPress={handlePress}
+        style={({ pressed }) => [styles.compactCard, pressed && { opacity: 0.92 }]}
+      >
+        <View style={[styles.compactImage, { backgroundColor: colors.backgroundTertiary }]}>
+          <Feather name="image" size={22} color={colors.textTertiary} />
           <View
             style={[
-              styles.imagePlaceholder,
-              compact ? styles.imageCompact : styles.imageFull,
-              { backgroundColor: colors.backgroundTertiary },
+              styles.typeBadge,
+              {
+                backgroundColor: listing.isAuction
+                  ? "#E53935"
+                  : colors.tint,
+              },
             ]}
           >
-            <Feather name="image" size={compact ? 24 : 32} color={colors.textTertiary} />
-            {listing.isFeatured && (
-              <View style={[styles.featuredBadge, { backgroundColor: colors.tint }]}>
-                <Text style={styles.featuredText}>Featured</Text>
-              </View>
-            )}
-            {isAuction && (
-              <View style={styles.auctionBadge}>
-                <Feather name="zap" size={10} color="#fff" />
-                <Text style={styles.auctionBadgeText}>Auction</Text>
-              </View>
-            )}
-            <HeartButton listing={listing} />
-          </View>
-
-          <View style={styles.info}>
-            <Text
-              style={[styles.title, { color: colors.text }]}
-              numberOfLines={compact ? 1 : 2}
-            >
-              {listing.title}
+            <Text style={styles.typeBadgeText}>
+              {listing.isAuction ? "🔨 AUCTION" : "⚡ BUY NOW"}
             </Text>
-
-            {isAuction ? (
-              <View style={styles.auctionRow}>
-                <View>
-                  <Text style={[styles.bidLabel, { color: colors.textTertiary }]}>
-                    {listing.auctionType === "dutch" ? "Current price" : listing.auctionType === "reverse" ? "Leading bid" : "Current bid"}
-                  </Text>
-                  <Text style={[styles.price, { color: colors.tint }]}>
-                    {formatPrice(listing.currentBid ?? 0, listing.currency ?? "AED")}
-                  </Text>
-                </View>
-                {timeLeft && (
-                  <View style={[styles.timer, { backgroundColor: colors.backgroundTertiary }]}>
-                    <Feather name="clock" size={11} color={colors.tint} />
-                    <Text style={[styles.timerText, { color: colors.tint }]}>
-                      {timeLeft}
-                    </Text>
-                  </View>
-                )}
-              </View>
-            ) : (
-              <Text style={[styles.price, { color: colors.tint }]}>
-                {formatPrice(listing.price, listing.currency ?? "AED")}
-              </Text>
-            )}
-
-            <View style={styles.meta}>
-              <Feather name="map-pin" size={11} color={colors.textTertiary} />
-              <Text style={[styles.metaText, { color: colors.textTertiary }]}>
-                {listing.location}
-              </Text>
-              <Text style={[styles.dot, { color: colors.textTertiary }]}>·</Text>
-              <Text style={[styles.metaText, { color: colors.textTertiary }]}>
-                {formatRelativeTime(listing.createdAt)}
-              </Text>
-            </View>
           </View>
         </View>
-      )}
+        <View style={styles.compactInfo}>
+          <Text numberOfLines={2} style={[styles.compactTitle, { color: colors.text }]}>
+            {listing.title}
+          </Text>
+          <Text style={[styles.compactPrice, { color: colors.tint }]}>
+            {listing.isAuction
+              ? formatPrice(listing.currentBid ?? 0, currency)
+              : formatPrice(listing.price, currency)}
+          </Text>
+          {timeLeft && (
+            <Text style={styles.compactCountdown}>⏰ {timeLeft}</Text>
+          )}
+          <Text style={[styles.compactLocation, { color: colors.textTertiary }]}>
+            📍 {listing.location}
+          </Text>
+        </View>
+      </Pressable>
+    );
+  }
+
+  return (
+    <Pressable
+      onPress={handlePress}
+      style={({ pressed }) => [
+        styles.gridCard,
+        { backgroundColor: colors.backgroundSecondary },
+        pressed && { opacity: 0.92 },
+      ]}
+    >
+      <View style={[styles.gridImage, { backgroundColor: colors.backgroundTertiary }]}>
+        <Feather name="image" size={28} color={colors.textTertiary} />
+
+        <View
+          style={[
+            styles.typeBadge,
+            {
+              backgroundColor: listing.isAuction ? "#E53935" : colors.tint,
+            },
+          ]}
+        >
+          <Text style={styles.typeBadgeText}>
+            {listing.isAuction ? "🔨 AUCTION" : "⚡ BUY NOW"}
+          </Text>
+        </View>
+
+        {listing.isFeatured && (
+          <View style={styles.featuredBadge}>
+            <Text style={styles.featuredBadgeText}>⭐ TOP</Text>
+          </View>
+        )}
+
+        <HeartButton listing={listing} />
+      </View>
+
+      <View style={styles.gridInfo}>
+        <Text
+          numberOfLines={2}
+          style={[styles.gridTitle, { color: colors.text }]}
+        >
+          {listing.title}
+        </Text>
+        <Text style={[styles.gridPrice, { color: colors.tint }]}>
+          {listing.isAuction
+            ? formatPrice(listing.currentBid ?? 0, currency)
+            : formatPrice(listing.price, currency)}
+        </Text>
+        {listing.isAuction && timeLeft && (
+          <Text style={styles.gridCountdown}>⏰ {timeLeft}</Text>
+        )}
+        <Text style={[styles.gridLocation, { color: colors.textTertiary }]}>
+          📍 {listing.location}
+        </Text>
+      </View>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  card: {
-    borderRadius: 14,
-    borderWidth: 1,
+  compactCard: {
+    width: 160,
+    borderRadius: 10,
+    backgroundColor: "#fff",
+    marginRight: 12,
+    shadowColor: "#000",
+    shadowOpacity: 0.08,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
     overflow: "hidden",
   },
-  cardFull: {
-    marginBottom: 12,
-  },
-  cardCompact: {
-    width: 180,
-    marginRight: 12,
-  },
-  pressed: {
-    opacity: 0.9,
-    transform: [{ scale: 0.98 }],
-  },
-  imagePlaceholder: {
+  compactImage: {
+    height: 110,
     alignItems: "center",
     justifyContent: "center",
     position: "relative",
   },
-  imageFull: {
-    height: 180,
+  compactInfo: {
+    padding: 9,
+    gap: 2,
   },
-  imageCompact: {
-    height: 130,
+  compactTitle: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    lineHeight: 16,
+  },
+  compactPrice: {
+    fontSize: 13,
+    fontFamily: "Inter_700Bold",
+    marginTop: 3,
+  },
+  compactCountdown: {
+    fontSize: 10,
+    color: "#E53935",
+    fontFamily: "Inter_500Medium",
+  },
+  compactLocation: {
+    fontSize: 10,
+    fontFamily: "Inter_400Regular",
+    marginTop: 2,
+  },
+  gridCard: {
+    flex: 1,
+    borderRadius: 10,
+    overflow: "hidden",
+    shadowColor: "#000",
+    shadowOpacity: 0.07,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+    marginBottom: 10,
+  },
+  gridImage: {
+    height: 150,
+    alignItems: "center",
+    justifyContent: "center",
+    position: "relative",
+  },
+  gridInfo: {
+    padding: 9,
+    gap: 2,
+  },
+  gridTitle: {
+    fontSize: 12,
+    fontFamily: "Inter_500Medium",
+    lineHeight: 16,
+  },
+  gridPrice: {
+    fontSize: 15,
+    fontFamily: "Inter_700Bold",
+    marginTop: 3,
+  },
+  gridCountdown: {
+    fontSize: 10,
+    color: "#E53935",
+    fontFamily: "Inter_500Medium",
+  },
+  gridLocation: {
+    fontSize: 10,
+    fontFamily: "Inter_400Regular",
+    marginTop: 2,
+  },
+  typeBadge: {
+    position: "absolute",
+    top: 7,
+    left: 7,
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
+  },
+  typeBadgeText: {
+    color: "#fff",
+    fontSize: 8,
+    fontFamily: "Inter_700Bold",
   },
   featuredBadge: {
     position: "absolute",
-    top: 10,
-    left: 10,
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 6,
+    top: 7,
+    right: 7,
+    backgroundColor: "#FFC220",
+    borderRadius: 4,
+    paddingHorizontal: 5,
+    paddingVertical: 2,
   },
-  featuredText: {
-    color: "#fff",
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
-    letterSpacing: 0.3,
-  },
-  auctionBadge: {
-    position: "absolute",
-    bottom: 10,
-    left: 10,
-    backgroundColor: "#0A1628",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  auctionBadgeText: {
-    color: "#fff",
-    fontSize: 10,
-    fontFamily: "Inter_600SemiBold",
+  featuredBadgeText: {
+    color: "#1A1A1A",
+    fontSize: 8,
+    fontFamily: "Inter_700Bold",
   },
   heartBtn: {
     position: "absolute",
-    top: 8,
-    right: 8,
+    bottom: 7,
+    right: 7,
     backgroundColor: "rgba(255,255,255,0.9)",
-    width: 32,
-    height: 32,
-    borderRadius: 16,
+    width: 28,
+    height: 28,
+    borderRadius: 14,
     alignItems: "center",
     justifyContent: "center",
-  },
-  info: {
-    padding: 12,
-    gap: 4,
-  },
-  title: {
-    fontSize: 14,
-    fontFamily: "Inter_600SemiBold",
-    lineHeight: 20,
-  },
-  price: {
-    fontSize: 16,
-    fontFamily: "Inter_700Bold",
-  },
-  bidLabel: {
-    fontSize: 10,
-    fontFamily: "Inter_400Regular",
-  },
-  auctionRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  timer: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 6,
-  },
-  timerText: {
-    fontSize: 11,
-    fontFamily: "Inter_600SemiBold",
-  },
-  meta: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 3,
-    marginTop: 2,
-  },
-  metaText: {
-    fontSize: 11,
-    fontFamily: "Inter_400Regular",
-  },
-  dot: {
-    fontSize: 11,
   },
 });

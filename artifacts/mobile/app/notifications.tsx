@@ -65,7 +65,7 @@ const ICONS: Record<string, string> = {
 };
 
 const ICON_COLORS: Record<string, string> = {
-  bid: "#FF5A1F",
+  bid: "#0071CE",
   message: "#3B82F6",
   sale: "#10B981",
   system: "#6B7280",
@@ -117,8 +117,8 @@ export default function NotificationsScreen() {
                 backgroundColor: n.read
                   ? colors.backgroundSecondary
                   : colorScheme === "dark"
-                  ? "#152035"
-                  : "#FFF8F6",
+                  ? "#1A2A3A"
+                  : "#EEF6FF",
                 borderBottomColor: colors.border,
                 opacity: pressed ? 0.85 : 1,
               },

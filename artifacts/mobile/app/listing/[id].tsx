@@ -434,11 +434,11 @@ export default function ListingDetailScreen() {
                 onPress={handleBid}
                 style={({ pressed }) => [
                   styles.bidBtn,
-                  { backgroundColor: colors.tint, opacity: pressed ? 0.85 : 1 },
+                  { backgroundColor: "#FFC220", opacity: pressed ? 0.85 : 1 },
                 ]}
               >
-                <Feather name="zap" size={16} color="#fff" />
-                <Text style={styles.bidBtnText}>Place Bid</Text>
+                <Text style={{ fontSize: 18 }}>🔨</Text>
+                <Text style={[styles.bidBtnText, { color: "#1A1A1A" }]}>Place Bid</Text>
               </Pressable>
             </View>
 

@@ -3,172 +3,199 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
 import {
+  FlatList,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
   Text,
   View,
   useColorScheme,
-  Platform,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import AuctionCard from "@/components/AuctionCard";
 import ListingCard from "@/components/ListingCard";
 import Colors from "@/constants/colors";
 import { useAppContext, type ListingCategory } from "@/context/AppContext";
 
-const CATEGORIES: { id: ListingCategory; label: string; icon: string }[] = [
-  { id: "all", label: "All", icon: "grid" },
-  { id: "vehicles", label: "Vehicles", icon: "truck" },
-  { id: "electronics", label: "Electronics", icon: "cpu" },
-  { id: "real-estate", label: "Real Estate", icon: "home" },
-  { id: "fashion", label: "Fashion", icon: "shopping-bag" },
-  { id: "furniture", label: "Furniture", icon: "box" },
-  { id: "sports", label: "Sports", icon: "activity" },
-  { id: "services", label: "Services", icon: "briefcase" },
+const CATEGORIES: { id: ListingCategory | "all"; label: string; emoji: string }[] = [
+  { id: "vehicles", label: "Vehicles", emoji: "🚗" },
+  { id: "real-estate", label: "Real Estate", emoji: "🏠" },
+  { id: "electronics", label: "Electronics", emoji: "📱" },
+  { id: "fashion", label: "Clothing", emoji: "👕" },
+  { id: "furniture", label: "Furniture", emoji: "🛋️" },
+  { id: "sports", label: "Sports", emoji: "⚽" },
+  { id: "services", label: "Services", emoji: "🔧" },
+  { id: "all", label: "More", emoji: "🔮" },
 ];
 
 export default function HomeScreen() {
   const colorScheme = useColorScheme();
+  const isDark = colorScheme === "dark";
   const colors = Colors[colorScheme ?? "light"];
   const insets = useSafeAreaInsets();
   const { listings, user } = useAppContext();
-  const [activeCategory, setActiveCategory] = useState<ListingCategory>("all");
-
+  const [activeCategory, setActiveCategory] = useState<ListingCategory | "all">("all");
   const isWeb = Platform.OS === "web";
   const topPad = isWeb ? 67 : insets.top;
 
-  const featured = listings.filter((l) => l.isFeatured);
   const auctions = listings.filter((l) => l.isAuction);
   const filtered =
     activeCategory === "all"
       ? listings
       : listings.filter((l) => l.category === activeCategory);
 
-  const handleCategoryPress = (cat: ListingCategory) => {
-    Haptics.selectionAsync();
-    setActiveCategory(cat);
-  };
+  const gridPairs: [typeof listings[0], typeof listings[0] | null][] = [];
+  for (let i = 0; i < filtered.length; i += 2) {
+    gridPairs.push([filtered[i], filtered[i + 1] ?? null]);
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View
-        style={[
-          styles.header,
-          {
-            paddingTop: topPad + 12,
-            backgroundColor: colors.backgroundSecondary,
-            borderBottomColor: colors.border,
-          },
-        ]}
-      >
+      <View style={[styles.header, { paddingTop: topPad + 10 }]}>
         <View style={styles.headerTop}>
-          <View>
-            <Text style={[styles.greeting, { color: colors.textTertiary }]}>
-              Good morning,
-            </Text>
-            <Text style={[styles.userName, { color: colors.text }]}>
-              {user.name.split(" ")[0]}
-            </Text>
-          </View>
-          <View style={styles.headerActions}>
+          <Text style={styles.logo}>GeoCore</Text>
+          <View style={styles.headerIcons}>
             <Pressable
               onPress={() => router.push("/notifications")}
-              style={({ pressed }) => [styles.iconBtn, pressed && styles.pressed]}
+              style={({ pressed }) => [styles.headerIcon, pressed && { opacity: 0.7 }]}
             >
-              <Ionicons name="notifications-outline" size={22} color={colors.text} />
+              <Ionicons name="notifications-outline" size={24} color="#fff" />
             </Pressable>
             <Pressable
-              onPress={() => router.push("/search")}
-              style={({ pressed }) => [
-                styles.searchPill,
-                { backgroundColor: colors.backgroundTertiary },
-                pressed && styles.pressed,
-              ]}
+              onPress={() => router.push("/(tabs)/profile" as any)}
+              style={({ pressed }) => [styles.headerIcon, pressed && { opacity: 0.7 }]}
             >
-              <Feather name="search" size={14} color={colors.textSecondary} />
-              <Text style={[styles.searchText, { color: colors.textTertiary }]}>
-                Search listings...
-              </Text>
+              <Ionicons name="person-outline" size={24} color="#fff" />
             </Pressable>
           </View>
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.categoryScroll}
+        <Pressable
+          onPress={() => router.push("/(tabs)/search" as any)}
+          style={({ pressed }) => [styles.searchBar, pressed && { opacity: 0.93 }]}
         >
-          {CATEGORIES.map((cat) => (
-            <Pressable
-              key={cat.id}
-              onPress={() => handleCategoryPress(cat.id)}
-              style={({ pressed }) => [
-                styles.catChip,
-                {
-                  backgroundColor:
-                    activeCategory === cat.id ? colors.tint : colors.backgroundTertiary,
-                },
-                pressed && styles.pressed,
-              ]}
-            >
-              <Feather
-                name={cat.icon as any}
-                size={13}
-                color={activeCategory === cat.id ? "#fff" : colors.textSecondary}
-              />
-              <Text
-                style={[
-                  styles.catLabel,
-                  {
-                    color: activeCategory === cat.id ? "#fff" : colors.textSecondary,
-                  },
-                ]}
-              >
-                {cat.label}
-              </Text>
-            </Pressable>
-          ))}
-        </ScrollView>
+          <Feather name="search" size={18} color="#888" />
+          <Text style={styles.searchPlaceholder}>Search for anything...</Text>
+        </Pressable>
       </View>
 
       <ScrollView
-        style={styles.scroll}
-        contentInsetAdjustmentBehavior="automatic"
+        style={{ flex: 1 }}
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
-        {activeCategory === "all" && (
-          <>
-            <SectionHeader title="Live Auctions" icon="zap" onSeeAll={() => {}} />
+        <View style={styles.section}>
+          <Text style={[styles.sectionTitle, { color: colors.text }]}>Categories</Text>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            contentContainerStyle={styles.categoriesRow}
+          >
+            {CATEGORIES.map((cat) => (
+              <Pressable
+                key={cat.id}
+                onPress={() => {
+                  Haptics.selectionAsync();
+                  setActiveCategory(cat.id as ListingCategory | "all");
+                }}
+                style={styles.categoryItem}
+              >
+                <View
+                  style={[
+                    styles.categoryCircle,
+                    {
+                      backgroundColor:
+                        activeCategory === cat.id
+                          ? colors.tint
+                          : isDark
+                          ? colors.backgroundTertiary
+                          : "#E3F2FD",
+                    },
+                  ]}
+                >
+                  <Text style={styles.categoryEmoji}>{cat.emoji}</Text>
+                </View>
+                <Text
+                  style={[
+                    styles.categoryLabel,
+                    {
+                      color:
+                        activeCategory === cat.id ? colors.tint : colors.textSecondary,
+                      fontFamily:
+                        activeCategory === cat.id
+                          ? "Inter_600SemiBold"
+                          : "Inter_400Regular",
+                    },
+                  ]}
+                >
+                  {cat.label}
+                </Text>
+              </Pressable>
+            ))}
+          </ScrollView>
+        </View>
+
+        {activeCategory === "all" && auctions.length > 0 && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <View style={styles.sectionTitleRow}>
+                <Text style={styles.auctionDot}>⚡</Text>
+                <Text style={[styles.sectionTitle, { color: colors.text }]}>
+                  Live Auctions
+                </Text>
+              </View>
+              <Pressable onPress={() => router.push("/(tabs)/search" as any)}>
+                <Text style={[styles.seeAll, { color: colors.tint }]}>See all →</Text>
+              </Pressable>
+            </View>
             <ScrollView
               horizontal
               showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalList}
+              contentContainerStyle={styles.horizontalRow}
             >
               {auctions.map((l) => (
-                <ListingCard key={l.id} listing={l} compact />
+                <AuctionCard key={l.id} listing={l} />
               ))}
             </ScrollView>
-
-            <SectionHeader title="Featured" icon="star" onSeeAll={() => {}} />
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.horizontalList}
-            >
-              {featured.map((l) => (
-                <ListingCard key={l.id} listing={l} compact />
-              ))}
-            </ScrollView>
-
-            <SectionHeader title="Recent Listings" icon="clock" onSeeAll={() => {}} />
-          </>
+          </View>
         )}
 
-        {filtered.map((l) => (
-          <ListingCard key={l.id} listing={l} />
-        ))}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Text style={[styles.sectionTitle, { color: colors.text }]}>
+              {activeCategory === "all" ? "All Listings" : CATEGORIES.find(c => c.id === activeCategory)?.label ?? "Listings"}
+            </Text>
+            <Text style={[styles.listingCount, { color: colors.textTertiary }]}>
+              {filtered.length} items
+            </Text>
+          </View>
+
+          {gridPairs.map(([left, right], index) => (
+            <View key={index} style={styles.gridRow}>
+              <View style={styles.gridCell}>
+                <ListingCard listing={left} />
+              </View>
+              <View style={styles.gridCell}>
+                {right ? (
+                  <ListingCard listing={right} />
+                ) : (
+                  <View style={styles.gridCell} />
+                )}
+              </View>
+            </View>
+          ))}
+
+          {filtered.length === 0 && (
+            <View style={styles.empty}>
+              <Text style={{ fontSize: 40 }}>🔍</Text>
+              <Text style={[styles.emptyText, { color: colors.textTertiary }]}>
+                No listings in this category yet
+              </Text>
+            </View>
+          )}
+        </View>
 
         <View style={{ height: isWeb ? 34 : 100 }} />
       </ScrollView>
@@ -176,121 +203,123 @@ export default function HomeScreen() {
   );
 }
 
-function SectionHeader({
-  title,
-  icon,
-  onSeeAll,
-}: {
-  title: string;
-  icon: string;
-  onSeeAll: () => void;
-}) {
-  const colorScheme = useColorScheme();
-  const colors = Colors[colorScheme ?? "light"];
-  return (
-    <View style={styles.sectionHeader}>
-      <View style={styles.sectionTitleRow}>
-        <Feather name={icon as any} size={15} color={colors.tint} />
-        <Text style={[styles.sectionTitle, { color: colors.text }]}>{title}</Text>
-      </View>
-      <Pressable onPress={onSeeAll}>
-        <Text style={[styles.seeAll, { color: colors.tint }]}>See all</Text>
-      </Pressable>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: {
-    borderBottomWidth: 1,
-    paddingBottom: 0,
+    backgroundColor: "#0071CE",
+    paddingHorizontal: 16,
+    paddingBottom: 14,
+    gap: 12,
   },
   headerTop: {
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    gap: 10,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
   },
-  greeting: {
-    fontSize: 12,
-    fontFamily: "Inter_400Regular",
-  },
-  userName: {
-    fontSize: 22,
+  logo: {
+    color: "#FFC220",
+    fontSize: 24,
     fontFamily: "Inter_700Bold",
   },
-  headerActions: {
+  headerIcons: {
+    flexDirection: "row",
+    gap: 16,
+  },
+  headerIcon: {
+    padding: 2,
+  },
+  searchBar: {
+    backgroundColor: "#fff",
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     gap: 10,
   },
-  iconBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  searchPill: {
-    flex: 1,
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 8,
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 12,
-  },
-  searchText: {
-    fontSize: 14,
+  searchPlaceholder: {
+    color: "#888",
+    fontSize: 15,
     fontFamily: "Inter_400Regular",
+    flex: 1,
   },
-  categoryScroll: {
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    gap: 8,
-  },
-  catChip: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 5,
-    paddingHorizontal: 12,
-    paddingVertical: 7,
-    borderRadius: 20,
-  },
-  catLabel: {
-    fontSize: 13,
-    fontFamily: "Inter_500Medium",
-  },
-  scroll: { flex: 1 },
   scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 16,
+    paddingTop: 8,
+  },
+  section: {
+    paddingHorizontal: 14,
+    marginBottom: 20,
   },
   sectionHeader: {
     flexDirection: "row",
-    alignItems: "center",
     justifyContent: "space-between",
+    alignItems: "center",
     marginBottom: 12,
-    marginTop: 4,
   },
   sectionTitleRow: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 6,
+    gap: 5,
+  },
+  auctionDot: {
+    fontSize: 16,
   },
   sectionTitle: {
     fontSize: 17,
     fontFamily: "Inter_700Bold",
+    marginBottom: 12,
   },
   seeAll: {
     fontSize: 13,
     fontFamily: "Inter_500Medium",
   },
-  horizontalList: {
-    paddingRight: 16,
-    marginBottom: 20,
+  listingCount: {
+    fontSize: 12,
+    fontFamily: "Inter_400Regular",
+    marginBottom: 12,
   },
-  pressed: {
-    opacity: 0.8,
+  categoriesRow: {
+    gap: 16,
+    paddingRight: 8,
+  },
+  categoryItem: {
+    alignItems: "center",
+    width: 60,
+    gap: 5,
+  },
+  categoryCircle: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  categoryEmoji: {
+    fontSize: 24,
+  },
+  categoryLabel: {
+    fontSize: 11,
+    textAlign: "center",
+  },
+  horizontalRow: {
+    paddingRight: 8,
+  },
+  gridRow: {
+    flexDirection: "row",
+    gap: 10,
+    marginBottom: 2,
+  },
+  gridCell: {
+    flex: 1,
+  },
+  empty: {
+    alignItems: "center",
+    paddingTop: 40,
+    gap: 12,
+  },
+  emptyText: {
+    fontSize: 14,
+    fontFamily: "Inter_400Regular",
+    textAlign: "center",
   },
 });

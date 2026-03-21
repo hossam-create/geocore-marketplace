@@ -47,7 +47,7 @@ export default function ProfileScreen() {
             styles.profileHeader,
             {
               paddingTop: topPad + 20,
-              backgroundColor: colors.navy,
+              backgroundColor: "#0071CE",
             },
           ]}
         >
@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     borderWidth: 2,
-    borderColor: "#0A1628",
+    borderColor: "#005BA1",
   },
   userName: {
     fontSize: 22,
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
     marginTop: 2,
   },
   withdrawBtn: {
-    backgroundColor: "#FF5A1F",
+    backgroundColor: "#FFC220",
     paddingHorizontal: 16,
     paddingVertical: 8,
     borderRadius: 8,
@@ -248,7 +248,7 @@ const styles = StyleSheet.create({
   withdrawText: {
     fontSize: 13,
     fontFamily: "Inter_600SemiBold",
-    color: "#fff",
+    color: "#1A1A1A",
   },
   menuCard: {
     margin: 16,

@@ -5,7 +5,14 @@ import { Badge, Icon, Label, NativeTabs } from "expo-router/unstable-native-tabs
 import { SymbolView } from "expo-symbols";
 import { Feather, Ionicons } from "@expo/vector-icons";
 import React from "react";
-import { Platform, StyleSheet, View, useColorScheme } from "react-native";
+import {
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+  useColorScheme,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import Colors from "@/constants/colors";
@@ -40,14 +47,31 @@ function NativeTabLayout() {
   );
 }
 
+function SellTabButton({ onPress, children }: any) {
+  return (
+    <Pressable
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.sellBtn,
+        pressed && { opacity: 0.88 },
+      ]}
+    >
+      <View style={styles.sellBtnInner}>
+        <Ionicons name="add" size={28} color="#1A1A1A" />
+      </View>
+    </Pressable>
+  );
+}
+
 function ClassicTabLayout() {
   const colorScheme = useColorScheme();
-  const safeAreaInsets = useSafeAreaInsets();
   const isDark = colorScheme === "dark";
   const isIOS = Platform.OS === "ios";
   const isWeb = Platform.OS === "web";
   const colors = Colors[colorScheme ?? "light"];
   const { totalUnread } = useAppContext();
+
+  const TAB_BAR_HEIGHT = isWeb ? 84 : 60;
 
   return (
     <Tabs
@@ -58,10 +82,15 @@ function ClassicTabLayout() {
         tabBarStyle: {
           position: "absolute",
           backgroundColor: isIOS ? "transparent" : isDark ? colors.backgroundSecondary : "#fff",
-          borderTopWidth: isWeb ? 1 : 0,
+          borderTopWidth: 1,
           borderTopColor: colors.border,
-          elevation: 0,
-          ...(isWeb ? { height: 84 } : {}),
+          elevation: 8,
+          height: TAB_BAR_HEIGHT,
+        },
+        tabBarLabelStyle: {
+          fontSize: 10,
+          fontFamily: "Inter_500Medium",
+          marginBottom: isWeb ? 4 : 0,
         },
         tabBarBackground: () =>
           isIOS ? (
@@ -70,14 +99,18 @@ function ClassicTabLayout() {
               tint={isDark ? "dark" : "light"}
               style={StyleSheet.absoluteFill}
             />
-          ) : isWeb ? (
+          ) : (
             <View
               style={[
                 StyleSheet.absoluteFill,
-                { backgroundColor: isDark ? colors.backgroundSecondary : "#fff" },
+                {
+                  backgroundColor: isDark
+                    ? colors.backgroundSecondary
+                    : "#fff",
+                },
               ]}
             />
-          ) : null,
+          ),
       }}
     >
       <Tabs.Screen
@@ -86,7 +119,7 @@ function ClassicTabLayout() {
           title: "Home",
           tabBarIcon: ({ color }) =>
             isIOS ? (
-              <SymbolView name="house" tintColor={color} size={24} />
+              <SymbolView name="house" tintColor={color} size={22} />
             ) : (
               <Feather name="home" size={22} color={color} />
             ),
@@ -107,13 +140,8 @@ function ClassicTabLayout() {
       <Tabs.Screen
         name="sell"
         options={{
-          title: "Sell",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="plus.circle.fill" tintColor={color} size={26} />
-            ) : (
-              <Ionicons name="add-circle" size={26} color={color} />
-            ),
+          title: "",
+          tabBarButton: (props) => <SellTabButton {...props} />,
         }}
       />
       <Tabs.Screen
@@ -151,3 +179,26 @@ export default function TabLayout() {
   }
   return <ClassicTabLayout />;
 }
+
+const styles = StyleSheet.create({
+  sellBtn: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-end",
+    paddingBottom: 4,
+  },
+  sellBtnInner: {
+    width: 54,
+    height: 54,
+    borderRadius: 27,
+    backgroundColor: "#FFC220",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: -20,
+    shadowColor: "#FFC220",
+    shadowOpacity: 0.45,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 8,
+  },
+});
