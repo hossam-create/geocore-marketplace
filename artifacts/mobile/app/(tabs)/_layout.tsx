@@ -37,7 +37,7 @@ function NativeTabLayout() {
       <NativeTabs.Trigger name="messages">
         <Icon sf={{ default: "bubble.left", selected: "bubble.left.fill" }} />
         <Label>Messages</Label>
-        {totalUnread > 0 && <Badge>{totalUnread}</Badge>}
+        {totalUnread > 0 && <Badge>{String(totalUnread)}</Badge>}
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="profile">
         <Icon sf={{ default: "person", selected: "person.fill" }} />
