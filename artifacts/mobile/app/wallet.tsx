@@ -39,7 +39,7 @@ export default function WalletScreen() {
           styles.header,
           {
             paddingTop: topPad + 12,
-            backgroundColor: colors.navy,
+            backgroundColor: "#0071CE",
           },
         ]}
       >
