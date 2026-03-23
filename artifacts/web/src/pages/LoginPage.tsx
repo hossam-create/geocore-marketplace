@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 import { useAuthStore } from "@/store/auth";
 
 export default function LoginPage() {
@@ -9,6 +9,9 @@ export default function LoginPage() {
   const [error, setError] = useState("");
   const { login } = useAuthStore();
   const [, navigate] = useLocation();
+  const search = useSearch();
+  const params = new URLSearchParams(search);
+  const next = params.get("next") || "/";
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -16,7 +19,7 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      navigate("/");
+      navigate(next);
     } catch (err: any) {
       setError(err?.response?.data?.message || "Invalid credentials. Please try again.");
     } finally {

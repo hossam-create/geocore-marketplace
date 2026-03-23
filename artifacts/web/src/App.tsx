@@ -11,6 +11,7 @@ import ListingDetailPage from "@/pages/ListingDetailPage";
 import LoginPage from "@/pages/LoginPage";
 import RegisterPage from "@/pages/RegisterPage";
 import SellerPage from "@/pages/SellerPage";
+import SellPage from "@/pages/SellPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,6 +52,7 @@ function AppRoutes() {
           <Route path="/listings" component={ListingsPage} />
           <Route path="/listings/:id" component={ListingDetailPage} />
           <Route path="/auctions" component={AuctionsPage} />
+          <Route path="/sell" component={SellPage} />
           <Route path="/login" component={LoginPage} />
           <Route path="/register" component={RegisterPage} />
           <Route path="/sellers/:id" component={SellerPage} />
