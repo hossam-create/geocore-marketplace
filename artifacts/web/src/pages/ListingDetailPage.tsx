@@ -6,7 +6,199 @@ import { formatPrice } from "@/lib/utils";
 import { getCategorySchema, formatFieldValue } from "@/lib/categoryFields";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { useAuthStore } from "@/store/auth";
-import { Heart, Star, MessageCircle, Share2, ChevronLeft } from "lucide-react";
+import { Heart, Star, MessageCircle, Share2, ChevronLeft, TrendingDown, Layers, Trophy } from "lucide-react";
+import { getAuctionType, AUCTION_TYPE_BADGE } from "@/lib/auctionTypes";
+
+const MOCK_DUTCH_EXTRA = {
+  auction_type: "dutch",
+  clearing_price: 5800,
+  total_slots: 10,
+  slots_won: 3,
+  winners: [
+    { id: "w1", name: "Ahmed K.", bid: 6200, avatar: "A" },
+    { id: "w2", name: "Sara M.", bid: 6100, avatar: "S" },
+    { id: "w3", name: "John D.", bid: 5900, avatar: "J" },
+  ],
+};
+
+const MOCK_REVERSE_EXTRA = {
+  auction_type: "reverse",
+  lowest_offer: 38000,
+  offers: [
+    { id: "o1", vendor: "TechFix LLC", amount: 38000 },
+    { id: "o2", vendor: "QuickServe Co.", amount: 41500 },
+    { id: "o3", vendor: "ProBuild Ltd.", amount: 44000 },
+    { id: "o4", vendor: "FastTools ME", amount: 47800 },
+  ],
+};
+
+function AuctionTypeBadge({ auctionType }: { auctionType: string }) {
+  const badge = AUCTION_TYPE_BADGE[auctionType as keyof typeof AUCTION_TYPE_BADGE] || AUCTION_TYPE_BADGE.standard;
+  return (
+    <span className={`text-xs font-bold px-3 py-1 rounded-full ${badge.className}`}>
+      {badge.label} Auction
+    </span>
+  );
+}
+
+function DutchAuctionPanel({ listing, auctionId, onBid, bidAmount, setBidAmount, bidMessage, setBidMessage, isPending, isAuthenticated, navigate }: any) {
+  const clearingPrice = listing.clearing_price ?? MOCK_DUTCH_EXTRA.clearing_price;
+  const totalSlots = listing.total_slots ?? MOCK_DUTCH_EXTRA.total_slots;
+  const slotsWon = listing.slots_won ?? MOCK_DUTCH_EXTRA.slots_won;
+  const slotsRemaining = totalSlots - slotsWon;
+  const currency = listing.currency || "AED";
+
+  const { data: winnersData } = useQuery({
+    queryKey: ["auction-winners", auctionId],
+    queryFn: () =>
+      api.get(`/auctions/${auctionId}/winners`).then((r) => r.data.data),
+    refetchInterval: 10000,
+    retry: false,
+  });
+
+  const winners = winnersData ?? listing.winners ?? MOCK_DUTCH_EXTRA.winners;
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-purple-50 border border-purple-200 rounded-xl p-4">
+        <p className="text-xs text-purple-500 font-semibold uppercase tracking-wider">Clearing Price</p>
+        <p className="text-3xl font-extrabold text-purple-700 mt-1">{formatPrice(clearingPrice, currency)}</p>
+        <p className="text-xs text-purple-400 mt-1">All winners pay this price</p>
+      </div>
+
+      <div className="bg-gray-50 rounded-xl p-4">
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider mb-2 flex items-center gap-1.5">
+          <Layers size={13} /> Slots Available
+        </p>
+        <div className="flex items-center gap-3">
+          <div className="flex-1 bg-gray-200 rounded-full h-2.5">
+            <div
+              className="bg-purple-500 h-2.5 rounded-full transition-all"
+              style={{ width: `${(slotsWon / totalSlots) * 100}%` }}
+            />
+          </div>
+          <span className="text-sm font-bold text-gray-700 whitespace-nowrap">
+            {slotsRemaining} of {totalSlots} remaining
+          </span>
+        </div>
+        <p className="text-xs text-gray-400 mt-1">{slotsWon} slots won so far</p>
+      </div>
+
+      <div className="space-y-3">
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider flex items-center gap-1.5">
+          <Trophy size={13} /> Current Winners (Top {totalSlots})
+        </p>
+        {winners.length === 0 ? (
+          <p className="text-sm text-gray-400 italic">No bids yet — be the first!</p>
+        ) : (
+          <div className="space-y-2">
+            {winners.map((w: any, i: number) => (
+              <div key={w.id} className="flex items-center gap-3 bg-purple-50 rounded-lg px-3 py-2">
+                <span className="w-5 h-5 rounded-full bg-purple-200 text-purple-700 text-xs font-bold flex items-center justify-center shrink-0">
+                  {i + 1}
+                </span>
+                <span className="text-sm text-gray-700 font-medium flex-1">{w.name}</span>
+                <span className="text-sm font-bold text-purple-700">{formatPrice(w.bid, currency)}</span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <input
+          type="number"
+          value={bidAmount}
+          onChange={(e) => { setBidAmount(e.target.value); setBidMessage(""); }}
+          placeholder={`Min to enter top-${totalSlots}: ${formatPrice(clearingPrice, currency)}`}
+          className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-purple-500"
+        />
+        <button
+          onClick={onBid}
+          disabled={isPending}
+          className="bg-purple-600 hover:bg-purple-700 text-white font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60 whitespace-nowrap"
+        >
+          {isPending ? "Placing..." : "Place Offer"}
+        </button>
+      </div>
+      {bidMessage && (
+        <p className={`text-sm ${bidMessage.includes("success") ? "text-green-600" : "text-red-500"}`}>
+          {bidMessage}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ReverseAuctionPanel({ listing, onBid, bidAmount, setBidAmount, bidMessage, setBidMessage, isPending }: any) {
+  const lowestOffer = listing.lowest_offer ?? MOCK_REVERSE_EXTRA.lowest_offer;
+  const offers = listing.offers ?? MOCK_REVERSE_EXTRA.offers;
+  const currency = listing.currency || "AED";
+
+  return (
+    <div className="space-y-5">
+      <div className="bg-orange-50 border border-orange-200 rounded-xl p-4">
+        <p className="text-xs text-orange-500 font-semibold uppercase tracking-wider">Lowest Offer</p>
+        <p className="text-3xl font-extrabold text-orange-600 mt-1">{formatPrice(lowestOffer, currency)}</p>
+        <p className="text-xs text-orange-400 mt-1 flex items-center gap-1">
+          <TrendingDown size={12} /> Vendors compete with lower prices
+        </p>
+      </div>
+
+      <div className="bg-orange-50 border border-orange-100 rounded-xl p-3">
+        <p className="text-xs font-semibold text-orange-600 mb-1">About this auction</p>
+        <p className="text-xs text-gray-600 leading-relaxed">
+          The <strong>Buyer</strong> has posted a requirement. <strong>Sellers / Vendors</strong> submit
+          offers and compete to win by offering the lowest price.
+        </p>
+      </div>
+
+      <div className="space-y-2">
+        <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider">All Offers (Ascending)</p>
+        {offers.length === 0 ? (
+          <p className="text-sm text-gray-400 italic">No offers yet — be the first vendor!</p>
+        ) : (
+          [...offers]
+            .sort((a: any, b: any) => a.amount - b.amount)
+            .map((o: any, i: number) => (
+              <div
+                key={o.id}
+                className={`flex items-center gap-3 rounded-lg px-3 py-2 ${i === 0 ? "bg-green-50 border border-green-200" : "bg-gray-50"}`}
+              >
+                {i === 0 && <span className="text-green-600 text-xs font-bold">★ LOWEST</span>}
+                <span className="text-sm text-gray-700 font-medium flex-1">{o.vendor}</span>
+                <span className={`text-sm font-bold ${i === 0 ? "text-green-700" : "text-gray-700"}`}>
+                  {formatPrice(o.amount, currency)}
+                </span>
+              </div>
+            ))
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <input
+          type="number"
+          value={bidAmount}
+          onChange={(e) => { setBidAmount(e.target.value); setBidMessage(""); }}
+          placeholder={`Must be below ${formatPrice(lowestOffer, currency)}`}
+          className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-orange-500"
+        />
+        <button
+          onClick={() => onBid(lowestOffer)}
+          disabled={isPending}
+          className="bg-orange-500 hover:bg-orange-600 text-white font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60 whitespace-nowrap"
+        >
+          {isPending ? "Submitting..." : "Submit Offer"}
+        </button>
+      </div>
+      {bidMessage && (
+        <p className={`text-sm ${bidMessage.includes("success") ? "text-green-600" : "text-red-500"}`}>
+          {bidMessage}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export default function ListingDetailPage() {
   const params = useParams<{ id: string }>();
@@ -36,14 +228,18 @@ export default function ListingDetailPage() {
     },
   });
 
-  const handleBid = () => {
+  const handleBid = (currentLowestOffer?: number) => {
     if (!isAuthenticated) {
       navigate("/login");
       return;
     }
     const amount = Number(bidAmount);
     if (!amount || amount <= 0) {
-      setBidMessage("Please enter a valid bid amount.");
+      setBidMessage("Please enter a valid amount.");
+      return;
+    }
+    if (auctionType === "reverse" && currentLowestOffer != null && amount >= currentLowestOffer) {
+      setBidMessage(`Your offer must be lower than the current lowest (${formatPrice(currentLowestOffer, listing?.currency || "AED")}).`);
       return;
     }
     bidMutation.mutate(amount);
@@ -81,6 +277,7 @@ export default function ListingDetailPage() {
     : [`https://picsum.photos/seed/${id}/600/400`];
 
   const isAuction = listing.type === "auction" || listing.is_auction;
+  const auctionType = getAuctionType(listing);
   const price = isAuction
     ? listing.current_bid ?? listing.start_price ?? 0
     : listing.price ?? 0;
@@ -99,6 +296,20 @@ export default function ListingDetailPage() {
         })
         .filter((r): r is { label: string; value: string } => r !== null)
     : [];
+
+  const priceLabel = auctionType === "dutch"
+    ? "Clearing Price"
+    : auctionType === "reverse"
+    ? "Lowest Offer"
+    : "Current Bid";
+
+  const displayPrice = auctionType === "dutch"
+    ? (listing.clearing_price ?? price)
+    : auctionType === "reverse"
+    ? (listing.lowest_offer ?? price)
+    : price;
+
+  const sellerLabel = auctionType === "reverse" ? "Buyer" : "Seller";
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -140,7 +351,12 @@ export default function ListingDetailPage() {
 
         <div>
           <div className="flex items-start justify-between gap-4">
-            <h1 className="text-2xl font-bold text-gray-900 leading-snug">{listing.title}</h1>
+            <div>
+              <div className="flex items-center gap-2 mb-2">
+                {isAuction && <AuctionTypeBadge auctionType={auctionType} />}
+              </div>
+              <h1 className="text-2xl font-bold text-gray-900 leading-snug">{listing.title}</h1>
+            </div>
             <div className="flex gap-2 shrink-0">
               <button className="p-2 border rounded-xl hover:bg-gray-50 transition-colors" title="Add to watchlist">
                 <Heart size={18} className="text-gray-400 hover:text-red-500" />
@@ -151,12 +367,14 @@ export default function ListingDetailPage() {
             </div>
           </div>
 
-          <div className="mt-3 flex items-baseline gap-3">
-            <p className="text-3xl font-extrabold text-[#0071CE]">
-              {formatPrice(price, listing.currency || "AED")}
-            </p>
-            {isAuction && <span className="text-sm text-gray-500">current bid</span>}
-          </div>
+          {isAuction && (auctionType === "standard" || auctionType === "buy_now_only") && (
+            <div className="mt-3 flex items-baseline gap-3">
+              <p className="text-3xl font-extrabold text-[#0071CE]">
+                {formatPrice(displayPrice, listing.currency || "AED")}
+              </p>
+              <span className="text-sm text-gray-500">{priceLabel}</span>
+            </div>
+          )}
 
           {isAuction && listing.ends_at && (
             <div className="mt-2 flex items-center gap-2">
@@ -212,6 +430,7 @@ export default function ListingDetailPage() {
                 </div>
                 <div>
                   <p className="font-semibold text-sm text-gray-800">{listing.seller.name}</p>
+                  <p className="text-xs text-gray-400">{sellerLabel}</p>
                   {listing.seller.rating && (
                     <p className="text-xs text-gray-500 flex items-center gap-1">
                       <Star size={11} fill="#FFC220" className="text-[#FFC220]" />
@@ -228,32 +447,57 @@ export default function ListingDetailPage() {
 
           <div className="mt-6 space-y-3">
             {isAuction ? (
-              <>
-                <div className="flex gap-2">
-                  <input
-                    type="number"
-                    value={bidAmount}
-                    onChange={(e) => {
-                      setBidAmount(e.target.value);
-                      setBidMessage("");
-                    }}
-                    placeholder={`Min: ${formatPrice(Number(price) + 100, listing.currency || "AED")}`}
-                    className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#0071CE]"
-                  />
-                  <button
-                    onClick={handleBid}
-                    disabled={bidMutation.isPending}
-                    className="bg-red-500 hover:bg-red-600 text-white font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60"
-                  >
-                    {bidMutation.isPending ? "Bidding..." : "🔨 Bid"}
-                  </button>
-                </div>
-                {bidMessage && (
-                  <p className={`text-sm ${bidMessage.includes("success") ? "text-green-600" : "text-red-500"}`}>
-                    {bidMessage}
-                  </p>
-                )}
-              </>
+              auctionType === "dutch" ? (
+                <DutchAuctionPanel
+                  listing={listing}
+                  auctionId={listing.auction_id || id}
+                  onBid={handleBid}
+                  bidAmount={bidAmount}
+                  setBidAmount={setBidAmount}
+                  bidMessage={bidMessage}
+                  setBidMessage={setBidMessage}
+                  isPending={bidMutation.isPending}
+                  isAuthenticated={isAuthenticated}
+                  navigate={navigate}
+                />
+              ) : auctionType === "reverse" ? (
+                <ReverseAuctionPanel
+                  listing={listing}
+                  onBid={handleBid}
+                  bidAmount={bidAmount}
+                  setBidAmount={setBidAmount}
+                  bidMessage={bidMessage}
+                  setBidMessage={setBidMessage}
+                  isPending={bidMutation.isPending}
+                />
+              ) : (
+                <>
+                  <div className="flex gap-2">
+                    <input
+                      type="number"
+                      value={bidAmount}
+                      onChange={(e) => {
+                        setBidAmount(e.target.value);
+                        setBidMessage("");
+                      }}
+                      placeholder={`Min: ${formatPrice(Number(price) + 100, listing.currency || "AED")}`}
+                      className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#0071CE]"
+                    />
+                    <button
+                      onClick={handleBid}
+                      disabled={bidMutation.isPending}
+                      className="bg-red-500 hover:bg-red-600 text-white font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60"
+                    >
+                      {bidMutation.isPending ? "Bidding..." : "🔨 Bid"}
+                    </button>
+                  </div>
+                  {bidMessage && (
+                    <p className={`text-sm ${bidMessage.includes("success") ? "text-green-600" : "text-red-500"}`}>
+                      {bidMessage}
+                    </p>
+                  )}
+                </>
+              )
             ) : (
               <button
                 onClick={() => {
@@ -266,7 +510,7 @@ export default function ListingDetailPage() {
             )}
 
             <button className="w-full border-2 border-[#0071CE] text-[#0071CE] font-bold py-3.5 rounded-xl hover:bg-blue-50 transition-colors text-sm flex items-center justify-center gap-2">
-              <MessageCircle size={16} /> Message Seller
+              <MessageCircle size={16} /> Message {sellerLabel}
             </button>
           </div>
         </div>

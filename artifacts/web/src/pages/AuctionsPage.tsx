@@ -3,16 +3,20 @@ import { useState } from "react";
 import api from "@/lib/api";
 import { AuctionCard } from "@/components/listings/AuctionCard";
 import { LoadingGrid } from "@/components/ui/LoadingGrid";
+import { getAuctionType } from "@/lib/auctionTypes";
+import type { AuctionType } from "@/lib/auctionTypes";
 
 const MOCK_AUCTIONS = [
-  { id: "a1", title: "2022 BMW 3 Series", current_bid: 95000, currency: "AED", bid_count: 12, ends_at: new Date(Date.now() + 7200000).toISOString(), listing_id: "1" },
-  { id: "a2", title: "iPhone 15 Pro Max Sealed", current_bid: 3800, currency: "AED", bid_count: 28, ends_at: new Date(Date.now() + 1800000).toISOString(), listing_id: "2" },
-  { id: "a3", title: "Rolex Submariner 2023", current_bid: 42000, currency: "AED", bid_count: 45, ends_at: new Date(Date.now() + 3600000).toISOString(), listing_id: "3" },
-  { id: "a4", title: "DJI Mavic 3 Pro Combo", current_bid: 6500, currency: "AED", bid_count: 8, ends_at: new Date(Date.now() + 86400000).toISOString(), listing_id: "4" },
-  { id: "a5", title: "Louis Vuitton Trunk Vintage", current_bid: 28000, currency: "AED", bid_count: 32, ends_at: new Date(Date.now() + 5400000).toISOString(), listing_id: "5" },
-  { id: "a6", title: "Mercedes GLE 63 S AMG 2023", current_bid: 420000, currency: "AED", bid_count: 18, ends_at: new Date(Date.now() + 172800000).toISOString(), listing_id: "6" },
-  { id: "a7", title: "Patek Philippe Nautilus 5711", current_bid: 380000, currency: "AED", bid_count: 60, ends_at: new Date(Date.now() + 900000).toISOString(), listing_id: "7" },
-  { id: "a8", title: "Dubai Marina 3BR Penthouse", current_bid: 8500000, currency: "AED", bid_count: 7, ends_at: new Date(Date.now() + 259200000).toISOString(), listing_id: "8" },
+  { id: "a1", title: "2022 BMW 3 Series", auction_type: "standard", current_bid: 95000, currency: "AED", bid_count: 12, ends_at: new Date(Date.now() + 7200000).toISOString(), listing_id: "1" },
+  { id: "a2", title: "iPhone 15 Pro Max Sealed", auction_type: "standard", current_bid: 3800, currency: "AED", bid_count: 28, ends_at: new Date(Date.now() + 1800000).toISOString(), listing_id: "2" },
+  { id: "a3", title: "Rolex Submariner 2023", auction_type: "standard", current_bid: 42000, currency: "AED", bid_count: 45, ends_at: new Date(Date.now() + 3600000).toISOString(), listing_id: "3" },
+  { id: "a4", title: "DJI Mavic 3 Pro — Bulk Lot (10 units)", auction_type: "dutch", clearing_price: 5800, total_slots: 10, slots_won: 3, currency: "AED", bid_count: 18, ends_at: new Date(Date.now() + 86400000).toISOString(), listing_id: "4" },
+  { id: "a5", title: "Louis Vuitton Trunk Vintage", auction_type: "standard", current_bid: 28000, currency: "AED", bid_count: 32, ends_at: new Date(Date.now() + 5400000).toISOString(), listing_id: "5" },
+  { id: "a6", title: "Office Renovation Services (Vendor Bid)", auction_type: "reverse", lowest_offer: 38000, current_bid: 38000, currency: "AED", bid_count: 6, ends_at: new Date(Date.now() + 172800000).toISOString(), listing_id: "6" },
+  { id: "a7", title: "Patek Philippe Nautilus 5711", auction_type: "standard", current_bid: 380000, currency: "AED", bid_count: 60, ends_at: new Date(Date.now() + 900000).toISOString(), listing_id: "7" },
+  { id: "a8", title: "Dubai Marina 3BR Penthouse", auction_type: "standard", current_bid: 8500000, currency: "AED", bid_count: 7, ends_at: new Date(Date.now() + 259200000).toISOString(), listing_id: "8" },
+  { id: "a9", title: "Laptop Fleet (50 units) — Dutch Auction", auction_type: "dutch", clearing_price: 2900, total_slots: 50, slots_won: 12, currency: "AED", bid_count: 31, ends_at: new Date(Date.now() + 43200000).toISOString(), listing_id: "9" },
+  { id: "a10", title: "IT Support Contract — Vendor Selection", auction_type: "reverse", lowest_offer: 12000, current_bid: 12000, currency: "AED", bid_count: 9, ends_at: new Date(Date.now() + 64800000).toISOString(), listing_id: "10" },
 ];
 
 const STATUS_TABS = [
@@ -21,8 +25,30 @@ const STATUS_TABS = [
   { label: "🕐 Upcoming", value: "upcoming" },
 ];
 
+const TYPE_FILTERS: { label: string; value: AuctionType | "all" }[] = [
+  { label: "All Types", value: "all" },
+  { label: "Standard", value: "standard" },
+  { label: "Dutch", value: "dutch" },
+  { label: "Reverse", value: "reverse" },
+];
+
+const TYPE_BADGE_COLORS: Record<string, string> = {
+  all: "bg-gray-100 text-gray-700 border-gray-300",
+  standard: "bg-blue-100 text-blue-700 border-blue-300",
+  dutch: "bg-purple-100 text-purple-700 border-purple-300",
+  reverse: "bg-orange-100 text-orange-700 border-orange-300",
+};
+
+const TYPE_BADGE_ACTIVE: Record<string, string> = {
+  all: "bg-gray-700 text-white border-gray-700",
+  standard: "bg-blue-600 text-white border-blue-600",
+  dutch: "bg-purple-600 text-white border-purple-600",
+  reverse: "bg-orange-500 text-white border-orange-500",
+};
+
 export default function AuctionsPage() {
   const [activeStatus, setActiveStatus] = useState("active");
+  const [activeType, setActiveType] = useState<AuctionType | "all">("all");
 
   const { data: auctions, isLoading } = useQuery({
     queryKey: ["auctions", activeStatus],
@@ -30,7 +56,11 @@ export default function AuctionsPage() {
     retry: false,
   });
 
-  const displayAuctions = auctions?.length ? auctions : MOCK_AUCTIONS;
+  const rawAuctions = auctions?.length ? auctions : MOCK_AUCTIONS;
+
+  const displayAuctions = activeType === "all"
+    ? rawAuctions
+    : rawAuctions.filter((a: any) => getAuctionType(a) === activeType);
 
   return (
     <div className="max-w-7xl mx-auto px-4 py-8">
@@ -56,7 +86,7 @@ export default function AuctionsPage() {
         </div>
       </div>
 
-      <div className="flex gap-3 mb-6 border-b border-gray-200">
+      <div className="flex gap-3 mb-4 border-b border-gray-200">
         {STATUS_TABS.map((tab) => (
           <button
             key={tab.value}
@@ -68,6 +98,22 @@ export default function AuctionsPage() {
             }`}
           >
             {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div className="flex gap-2 mb-6 flex-wrap">
+        {TYPE_FILTERS.map((f) => (
+          <button
+            key={f.value}
+            onClick={() => setActiveType(f.value)}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-full border transition-colors ${
+              activeType === f.value
+                ? TYPE_BADGE_ACTIVE[f.value]
+                : TYPE_BADGE_COLORS[f.value]
+            }`}
+          >
+            {f.label}
           </button>
         ))}
       </div>
