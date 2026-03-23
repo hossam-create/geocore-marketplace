@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { getCategorySchema } from "@/lib/categoryFields";
+import { MapPin, Loader2 } from "lucide-react";
+import { useLocation } from "@/hooks/useLocation";
 
 const CATEGORIES = [
   { label: "All Categories", value: "" },
@@ -21,14 +23,36 @@ const CONDITIONS = [
   { label: "Fair", value: "fair" },
 ];
 
+export const CITIES = [
+  { label: "All Cities", value: "" },
+  { label: "Dubai", value: "Dubai" },
+  { label: "Abu Dhabi", value: "Abu Dhabi" },
+  { label: "Sharjah", value: "Sharjah" },
+  { label: "Riyadh", value: "Riyadh" },
+  { label: "Jeddah", value: "Jeddah" },
+  { label: "Kuwait City", value: "Kuwait City" },
+  { label: "Doha", value: "Doha" },
+  { label: "Manama", value: "Manama" },
+  { label: "Muscat", value: "Muscat" },
+  { label: "Amman", value: "Amman" },
+  { label: "Beirut", value: "Beirut" },
+];
+
 interface FiltersPanelProps {
   category: string;
   condition: string;
   minPrice: string;
   maxPrice: string;
   attrFilters?: Record<string, string>;
+  city: string;
+  nearMe: boolean;
+  lat: string;
+  lng: string;
+  radius: number;
   onChange: (key: string, value: string) => void;
   onAttrFilterChange?: (key: string, value: string) => void;
+  onNearMe: (lat: number, lng: number, city: string) => void;
+  onClearNearMe: () => void;
 }
 
 export function FiltersPanel({
@@ -37,15 +61,86 @@ export function FiltersPanel({
   minPrice,
   maxPrice,
   attrFilters = {},
+  city,
+  nearMe,
+  radius,
   onChange,
   onAttrFilterChange,
+  onNearMe,
+  onClearNearMe,
 }: FiltersPanelProps) {
   const schema = getCategorySchema(category);
   const filterableFields = schema?.fields.filter((f) => !!f.filterType) ?? [];
+  const { detectLocation, loading } = useLocation();
+
+  const handleNearMe = async () => {
+    if (nearMe) {
+      onClearNearMe();
+      return;
+    }
+    const loc = await detectLocation();
+    if (loc) {
+      onNearMe(loc.lat, loc.lon, loc.city);
+    }
+  };
 
   return (
     <aside className="w-56 shrink-0 hidden md:block">
       <div className="bg-white rounded-xl shadow-sm p-4 sticky top-20 space-y-5">
+        <div>
+          <h3 className="font-semibold text-gray-800 mb-2 text-sm">Location</h3>
+          <button
+            onClick={handleNearMe}
+            disabled={loading}
+            className={`w-full flex items-center justify-center gap-1.5 text-sm px-3 py-2 rounded-lg font-medium transition-colors mb-2 ${
+              nearMe
+                ? "bg-[#0071CE] text-white"
+                : "border border-[#0071CE] text-[#0071CE] hover:bg-blue-50"
+            }`}
+          >
+            {loading ? (
+              <Loader2 size={13} className="animate-spin" />
+            ) : (
+              <MapPin size={13} />
+            )}
+            {nearMe ? "Near Me ✓" : "Near Me"}
+          </button>
+
+          {nearMe && (
+            <div className="mb-2">
+              <label className="text-xs text-gray-500 mb-1 block">Radius: {radius} km</label>
+              <input
+                type="range"
+                min={10}
+                max={100}
+                step={10}
+                value={radius}
+                onChange={(e) => onChange("radius", e.target.value)}
+                className="w-full accent-[#0071CE]"
+              />
+              <div className="flex justify-between text-xs text-gray-400">
+                <span>10 km</span>
+                <span>100 km</span>
+              </div>
+            </div>
+          )}
+
+          <div>
+            <label className="text-xs text-gray-500 mb-1 block">City / Emirate</label>
+            <select
+              value={city}
+              onChange={(e) => onChange("city", e.target.value)}
+              className="w-full border rounded-lg px-2 py-1.5 text-sm text-gray-700 outline-none focus:ring-1 focus:ring-[#0071CE]"
+            >
+              {CITIES.map((c) => (
+                <option key={c.value} value={c.value}>
+                  {c.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         <div>
           <h3 className="font-semibold text-gray-800 mb-2 text-sm">Category</h3>
           <div className="space-y-1">

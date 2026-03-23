@@ -1,4 +1,4 @@
-import { useParams, useLocation } from "wouter";
+import { useParams, useLocation, Link } from "wouter";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import api from "@/lib/api";
@@ -6,7 +6,7 @@ import { formatPrice } from "@/lib/utils";
 import { getCategorySchema, formatFieldValue } from "@/lib/categoryFields";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { useAuthStore } from "@/store/auth";
-import { Heart, Star, MessageCircle, Share2, ChevronLeft, TrendingDown, Layers, Trophy } from "lucide-react";
+import { Heart, Star, MessageCircle, Share2, ChevronLeft, TrendingDown, Layers, Trophy, Store } from "lucide-react";
 import { getAuctionType, AUCTION_TYPE_BADGE } from "@/lib/auctionTypes";
 
 const MOCK_DUTCH_EXTRA = {
@@ -423,25 +423,38 @@ export default function ListingDetailPage() {
           )}
 
           {listing.seller && (
-            <div className="mt-5 p-4 bg-gray-50 rounded-xl flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-[#0071CE] flex items-center justify-center text-white font-bold">
-                  {listing.seller.name?.[0] || "S"}
-                </div>
-                <div>
-                  <p className="font-semibold text-sm text-gray-800">{listing.seller.name}</p>
-                  <p className="text-xs text-gray-400">{sellerLabel}</p>
-                  {listing.seller.rating && (
-                    <p className="text-xs text-gray-500 flex items-center gap-1">
-                      <Star size={11} fill="#FFC220" className="text-[#FFC220]" />
-                      {listing.seller.rating.toFixed(1)} · Member
+            <div className="mt-5 p-4 bg-gray-50 rounded-xl">
+              <div className="flex items-center justify-between">
+                <Link href={`/sellers/${listing.seller.id}`} className="flex items-center gap-3 group">
+                  <div className="w-10 h-10 rounded-full bg-[#0071CE] flex items-center justify-center text-white font-bold">
+                    {listing.seller.name?.[0] || "S"}
+                  </div>
+                  <div>
+                    <p className="font-semibold text-sm text-gray-800 group-hover:text-[#0071CE] transition-colors">
+                      {listing.seller.name}
                     </p>
-                  )}
-                </div>
+                    <p className="text-xs text-gray-400">{sellerLabel}</p>
+                    {listing.seller.rating && (
+                      <p className="text-xs text-gray-500 flex items-center gap-1">
+                        <Star size={11} fill="#FFC220" className="text-[#FFC220]" />
+                        {listing.seller.rating.toFixed(1)} · Member
+                      </p>
+                    )}
+                  </div>
+                </Link>
+                <button
+                  onClick={() => { if (!isAuthenticated) navigate("/login"); }}
+                  className="flex items-center gap-1.5 text-sm text-[#0071CE] font-semibold hover:underline"
+                >
+                  <MessageCircle size={15} /> Message
+                </button>
               </div>
-              <button className="flex items-center gap-1.5 text-sm text-[#0071CE] font-semibold hover:underline">
-                <MessageCircle size={15} /> Message
-              </button>
+              <Link
+                href={`/sellers/${listing.seller.id}`}
+                className="mt-3 w-full flex items-center justify-center gap-1.5 border border-gray-200 rounded-lg py-2 text-xs text-gray-600 hover:bg-white hover:border-[#0071CE] hover:text-[#0071CE] transition-colors"
+              >
+                <Store size={13} /> View Storefront
+              </Link>
             </div>
           )}
 
