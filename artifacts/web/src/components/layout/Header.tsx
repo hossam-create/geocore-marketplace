@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Heart, MessageCircle, User, Search, LogOut, Bell } from "lucide-react";
+import { Heart, MessageCircle, User, Search, LogOut, Wallet, Store } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
+import { formatPrice } from "@/lib/utils";
 
 const NAV_LINKS = [
   { label: "All Listings", href: "/listings" },
@@ -10,6 +11,7 @@ const NAV_LINKS = [
   { label: "📱 Electronics", href: "/listings?category=electronics" },
   { label: "👕 Clothing", href: "/listings?category=clothing" },
   { label: "🛋️ Furniture", href: "/listings?category=furniture" },
+  { label: "🏪 Stores", href: "/stores" },
   { label: "⚡ Auctions", href: "/auctions" },
 ];
 
@@ -47,33 +49,51 @@ export function Header() {
             </button>
           </form>
 
-          <div className="flex items-center gap-5 shrink-0">
+          <div className="flex items-center gap-4 shrink-0">
             <Link href="/favorites" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
               <Heart size={20} />
-              <span>Watchlist</span>
+              <span>Saved</span>
             </Link>
             <Link href="/messages" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
               <MessageCircle size={20} />
               <span>Messages</span>
             </Link>
+
             {isAuthenticated ? (
-              <div className="flex items-center gap-3">
+              <>
+                <Link href="/wallet" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5 group">
+                  <Wallet size={20} />
+                  <span className="text-[#FFC220] font-semibold">
+                    {formatPrice(user?.balance ?? 0, "AED")}
+                  </span>
+                </Link>
                 <Link href="/profile" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
-                  <User size={20} />
+                  <div className="w-7 h-7 rounded-full bg-[#FFC220] text-gray-900 font-bold text-xs flex items-center justify-center">
+                    {user?.name?.[0]?.toUpperCase() || <User size={14} />}
+                  </div>
                   <span>{user?.name?.split(" ")[0]}</span>
                 </Link>
-                <button onClick={logout} className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5" title="Sign Out">
+                <Link href="/my-store" className="hidden lg:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+                  <Store size={20} />
+                  <span>My Store</span>
+                </Link>
+                <button
+                  onClick={logout}
+                  className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5"
+                  title="Sign Out"
+                >
                   <LogOut size={20} />
                   <span>Sign Out</span>
                 </button>
-              </div>
+              </>
             ) : (
               <Link href="/login" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
                 <User size={20} />
                 <span>Sign In</span>
               </Link>
             )}
-            <Link href="/sell" className="hidden md:flex items-center gap-1 bg-[#FFC220] text-gray-900 text-xs font-bold px-3 py-2 rounded-lg hover:bg-yellow-400 transition-colors">
+
+            <Link href="/sell" className="flex items-center gap-1 bg-[#FFC220] text-gray-900 text-xs font-bold px-3 py-2 rounded-lg hover:bg-yellow-400 transition-colors">
               + Post Listing
             </Link>
           </div>

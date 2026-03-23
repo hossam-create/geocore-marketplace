@@ -497,7 +497,7 @@ export default function ListingDetailPage() {
                       className="flex-1 border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:ring-2 focus:ring-[#0071CE]"
                     />
                     <button
-                      onClick={handleBid}
+                      onClick={() => handleBid()}
                       disabled={bidMutation.isPending}
                       className="bg-red-500 hover:bg-red-600 text-white font-bold px-5 py-3 rounded-xl transition-colors disabled:opacity-60"
                     >

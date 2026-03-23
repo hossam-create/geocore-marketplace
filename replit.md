@@ -107,10 +107,13 @@ React + Vite web frontend for GCC marketplace. Pre-installed: TanStack Query, Ra
 - Entry: `src/App.tsx` — Wouter router, TanStack Query provider, auth session restore
 - API client: `src/lib/api.ts` — Axios with JWT auth + refresh token interceptors, pointing at `https://geo-core-next.replit.app/api/v1`
 - Auth store: `src/store/auth.ts` — Zustand store with localStorage persistence
-- Pages: `HomePage`, `ListingsPage`, `AuctionsPage`, `ListingDetailPage`, `LoginPage`, `RegisterPage`
+- Pages: `HomePage`, `ListingsPage`, `AuctionsPage`, `ListingDetailPage`, `LoginPage`, `RegisterPage`, `SellPage`, `SellerPage`, `ProfilePage`, `WalletPage`, `MyStorefrontPage`, `StoreListPage`, `StorefrontPage`
 - Components: `layout/Header`, `layout/Footer`, `home/HeroBanner`, `home/CategorySection`, `home/LiveAuctions`, `home/FeaturedListings`, `listings/ListingCard`, `listings/AuctionCard`, `listings/FiltersPanel`, `ui/CountdownTimer`, `ui/LoadingGrid`
+- Libs: `api.ts` (Axios client), `categoryFields.ts` (category custom field schemas), `auctionTypes.ts` (Dutch/Reverse type detection), `utils.ts`
 - Theme: Walmart Blue `#0071CE` as primary, Yellow `#FFC220` as secondary, `#F5F5F5` background
-- Routes: `/` (home), `/listings`, `/listings/:id`, `/auctions`, `/login`, `/register`
+- Routes: `/` (home), `/listings`, `/listings/:id`, `/auctions`, `/sell`, `/login`, `/register`, `/profile`, `/wallet`, `/my-store`, `/stores`, `/stores/:slug`, `/sellers/:id`
+- Header: shows wallet balance (AED) + My Store link when authenticated
+- All pages with auth requirements redirect to `/login?next=<page>` when unauthenticated
 - Preview path: `/web/` · Port: 22333
 
 ### `scripts` (`@workspace/scripts`)
