@@ -1,0 +1,96 @@
+import { useState } from "react";
+import { Link, useLocation } from "wouter";
+import { Heart, MessageCircle, User, Search, LogOut, Bell } from "lucide-react";
+import { useAuthStore } from "@/store/auth";
+
+const NAV_LINKS = [
+  { label: "All Listings", href: "/listings" },
+  { label: "🚗 Vehicles", href: "/listings?category=vehicles" },
+  { label: "🏠 Real Estate", href: "/listings?category=real-estate" },
+  { label: "📱 Electronics", href: "/listings?category=electronics" },
+  { label: "👕 Clothing", href: "/listings?category=clothing" },
+  { label: "🛋️ Furniture", href: "/listings?category=furniture" },
+  { label: "⚡ Auctions", href: "/auctions" },
+];
+
+export function Header() {
+  const [query, setQuery] = useState("");
+  const [, navigate] = useLocation();
+  const { user, isAuthenticated, logout } = useAuthStore();
+
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (query.trim()) navigate(`/listings?q=${encodeURIComponent(query.trim())}`);
+  };
+
+  return (
+    <header className="bg-[#0071CE] text-white sticky top-0 z-50 shadow-lg">
+      <div className="max-w-7xl mx-auto px-4">
+        <div className="flex items-center gap-4 py-3">
+          <Link href="/" className="text-[#FFC220] font-extrabold text-2xl tracking-wide shrink-0 hover:text-yellow-300 transition-colors">
+            GeoCore
+          </Link>
+
+          <form onSubmit={handleSearch} className="flex-1 flex max-w-2xl">
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search for anything..."
+              className="flex-1 px-4 py-2.5 text-gray-800 text-sm rounded-l-lg outline-none focus:ring-2 focus:ring-yellow-400"
+            />
+            <button
+              type="submit"
+              className="bg-[#FFC220] text-gray-900 px-5 py-2.5 rounded-r-lg font-bold text-sm hover:bg-yellow-400 transition-colors flex items-center gap-1"
+            >
+              <Search size={14} /> Search
+            </button>
+          </form>
+
+          <div className="flex items-center gap-5 shrink-0">
+            <Link href="/favorites" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+              <Heart size={20} />
+              <span>Watchlist</span>
+            </Link>
+            <Link href="/messages" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+              <MessageCircle size={20} />
+              <span>Messages</span>
+            </Link>
+            {isAuthenticated ? (
+              <div className="flex items-center gap-3">
+                <Link href="/profile" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+                  <User size={20} />
+                  <span>{user?.name?.split(" ")[0]}</span>
+                </Link>
+                <button onClick={logout} className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5" title="Sign Out">
+                  <LogOut size={20} />
+                  <span>Sign Out</span>
+                </button>
+              </div>
+            ) : (
+              <Link href="/login" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+                <User size={20} />
+                <span>Sign In</span>
+              </Link>
+            )}
+            <Link href="/sell" className="hidden md:flex items-center gap-1 bg-[#FFC220] text-gray-900 text-xs font-bold px-3 py-2 rounded-lg hover:bg-yellow-400 transition-colors">
+              + Sell
+            </Link>
+          </div>
+        </div>
+
+        <nav className="flex items-center gap-6 py-2 text-sm overflow-x-auto scrollbar-none border-t border-blue-500 border-opacity-40">
+          {NAV_LINKS.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="whitespace-nowrap hover:text-[#FFC220] transition-colors text-blue-100"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+      </div>
+    </header>
+  );
+}

@@ -91,6 +91,28 @@ Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used b
 
 Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
 
+### `artifacts/mobile` (`@workspace/mobile`)
+
+Expo React Native app for GCC marketplace. 18+ screens with Zustand auth, TanStack Query, Expo Router, and a custom component library. Brand colors: Walmart Blue `#0071CE` + Yellow `#FFC220`.
+
+- Entry: `app/(tabs)/` — tab navigation (Home, Search, Auctions, Messages, Profile)
+- Auth: `store/authStore.ts` — Zustand store with Expo SecureStore persistence
+- API client: `utils/api.ts` — Axios pointing at `https://geo-core-next.replit.app/api/v1`
+- Colors: `constants/colors.ts`
+
+### `artifacts/web` (`@workspace/web`)
+
+React + Vite web frontend for GCC marketplace. Pre-installed: TanStack Query, Radix UI, Wouter, Lucide, Framer Motion, Tailwind CSS 4, Zod, Axios, Zustand.
+
+- Entry: `src/App.tsx` — Wouter router, TanStack Query provider, auth session restore
+- API client: `src/lib/api.ts` — Axios with JWT auth + refresh token interceptors, pointing at `https://geo-core-next.replit.app/api/v1`
+- Auth store: `src/store/auth.ts` — Zustand store with localStorage persistence
+- Pages: `HomePage`, `ListingsPage`, `AuctionsPage`, `ListingDetailPage`, `LoginPage`, `RegisterPage`
+- Components: `layout/Header`, `layout/Footer`, `home/HeroBanner`, `home/CategorySection`, `home/LiveAuctions`, `home/FeaturedListings`, `listings/ListingCard`, `listings/AuctionCard`, `listings/FiltersPanel`, `ui/CountdownTimer`, `ui/LoadingGrid`
+- Theme: Walmart Blue `#0071CE` as primary, Yellow `#FFC220` as secondary, `#F5F5F5` background
+- Routes: `/` (home), `/listings`, `/listings/:id`, `/auctions`, `/login`, `/register`
+- Preview path: `/web/` · Port: 22333
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
