@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import api from "@/lib/api";
 import { formatPrice } from "@/lib/utils";
+import { getCategorySchema, formatFieldValue } from "@/lib/categoryFields";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { useAuthStore } from "@/store/auth";
 import { Heart, Star, MessageCircle, Share2, ChevronLeft } from "lucide-react";
@@ -83,6 +84,21 @@ export default function ListingDetailPage() {
   const price = isAuction
     ? listing.current_bid ?? listing.start_price ?? 0
     : listing.price ?? 0;
+
+  const categorySlug = listing.category?.slug;
+  const schema = getCategorySchema(categorySlug);
+  const attributes: Record<string, unknown> = listing.attributes ?? {};
+
+  const specRows = schema
+    ? schema.fields
+        .map((field) => {
+          const raw = attributes[field.name];
+          const formatted = formatFieldValue(field, raw);
+          if (!formatted) return null;
+          return { label: field.label, value: formatted };
+        })
+        .filter((r): r is { label: string; value: string } => r !== null)
+    : [];
 
   return (
     <div className="max-w-6xl mx-auto px-4 py-8">
@@ -173,6 +189,20 @@ export default function ListingDetailPage() {
               {listing.description || "No description provided."}
             </p>
           </div>
+
+          {specRows.length > 0 && (
+            <div className="mt-5 bg-gray-50 rounded-xl p-4">
+              <h3 className="font-semibold text-gray-800 mb-3 text-sm">Specifications</h3>
+              <div className="grid grid-cols-2 gap-x-4 gap-y-2">
+                {specRows.map((row) => (
+                  <div key={row.label}>
+                    <p className="text-xs text-gray-400 font-medium uppercase tracking-wide">{row.label}</p>
+                    <p className="text-sm text-gray-800 font-semibold mt-0.5">{row.value}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
 
           {listing.seller && (
             <div className="mt-5 p-4 bg-gray-50 rounded-xl flex items-center justify-between">

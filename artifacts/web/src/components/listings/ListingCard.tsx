@@ -1,6 +1,7 @@
 import { Link } from "wouter";
 import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { formatPrice } from "@/lib/utils";
+import { getKeyAttributePills } from "@/lib/categoryFields";
 import { Heart } from "lucide-react";
 
 interface ListingCardProps {
@@ -19,6 +20,9 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
     `https://picsum.photos/seed/${listing.id}/300/200`;
   const location = listing.city || listing.location || "GCC";
   const endsAt = listing.ends_at || listing.auctionEndsAt;
+
+  const categorySlug = listing.category?.slug;
+  const attrPills = getKeyAttributePills(categorySlug, listing.attributes);
 
   return (
     <Link href={`/listings/${listing.id}`}>
@@ -64,6 +68,18 @@ export function ListingCard({ listing, onFavorite }: ListingCardProps) {
           <p className="text-base font-bold text-[#0071CE] mt-1.5">
             {formatPrice(price, listing.currency || "AED")}
           </p>
+          {attrPills.length > 0 && (
+            <div className="flex flex-wrap gap-1 mt-1.5">
+              {attrPills.map((pill) => (
+                <span
+                  key={pill}
+                  className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded-full font-medium"
+                >
+                  {pill}
+                </span>
+              ))}
+            </div>
+          )}
           {isAuction && endsAt && <CountdownTimer endsAt={endsAt} />}
           <p className="text-xs text-gray-400 mt-1">📍 {location}</p>
         </div>
