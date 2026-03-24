@@ -381,16 +381,11 @@ export function Header() {
 
       {/* ── Main header ── */}
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-        <div className="flex items-center gap-3 shrink-0">
-          <button className="hidden md:flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium transition-colors">
-            <Menu size={18} /> <span className="hidden lg:inline">Departments</span> <ChevronDown size={12} />
-          </button>
-          <Link href="/" className="shrink-0">
-            <span className="text-white font-black text-2xl tracking-tight">
-              Geo<span className="text-[#FFC220]">Core</span>
-            </span>
-          </Link>
-        </div>
+        <Link href="/" className="shrink-0">
+          <span className="text-white font-black text-2xl tracking-tight">
+            Geo<span className="text-[#FFC220]">Core</span>
+          </span>
+        </Link>
 
         <div className="flex-1 flex items-center gap-2 max-w-3xl">
           <form onSubmit={handleSearch} className="flex-1 flex">
@@ -480,29 +475,40 @@ export function Header() {
 
       {/* ── Category nav bar ── */}
       <div className="bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-0.5 py-0.5 overflow-x-auto scrollbar-none">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1.5 py-1 overflow-x-auto scrollbar-none">
+          {/* Departments button – first in nav, boxed style */}
+          <button
+            onMouseEnter={() => openMenu("more")}
+            onMouseLeave={scheduleClose}
+            className={`whitespace-nowrap shrink-0 px-3 py-1.5 text-sm flex items-center gap-1.5 rounded border transition-all ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE] bg-blue-50" : "border-gray-300 text-gray-700 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+          >
+            <Menu size={14} />
+            Departments
+            <ChevronDown size={11} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
+          </button>
+
+          <span className="text-gray-200 shrink-0">|</span>
+
           {CATEGORY_LINKS.map((item) => (
             <button
               key={item.href}
               onMouseEnter={() => openMenu(item.key)}
               onMouseLeave={scheduleClose}
               onClick={() => navigate(item.href)}
-              className={`whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium flex items-center gap-1 ${activeMenu === item.key && item.key ? "text-[#0071CE] bg-blue-50" : ""}`}
+              className={`whitespace-nowrap px-3 py-1.5 text-sm text-gray-700 hover:text-[#0071CE] rounded border transition-all flex items-center gap-1 ${activeMenu === item.key && item.key ? "border-[#0071CE] text-[#0071CE] bg-blue-50" : "border-transparent hover:border-gray-300"}`}
             >
               {item.label}
             </button>
           ))}
-          {/* More button with dropdown */}
+
+          {/* More button */}
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap ml-auto px-3.5 py-2 text-sm font-medium flex items-center gap-1 rounded-md transition-all ${moreMenuOpen ? "text-[#0071CE] bg-blue-50" : "text-gray-700 hover:text-[#0071CE] hover:bg-blue-50"}`}
+            className={`whitespace-nowrap ml-auto px-3 py-1.5 text-sm flex items-center gap-1 rounded border transition-all ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE] bg-blue-50" : "border-gray-300 text-gray-700 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
             More
-            <ChevronDown
-              size={13}
-              className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180 text-[#0071CE]" : "text-gray-400"}`}
-            />
+            <ChevronDown size={11} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
           </button>
         </div>
       </div>
