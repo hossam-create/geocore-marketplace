@@ -42,22 +42,25 @@ export function useListingActions() {
   const invalidate = () => queryClient.invalidateQueries({ queryKey: ["admin_listings"] });
 
   const approve = useMutation({
-    mutationFn: (id: string) => api.post(`/admin/listings/${id}/approve`).catch(() => true),
+    mutationFn: (id: string) => api.put(`/admin/listings/${id}/approve`).catch(() => true),
     onSuccess: invalidate
   });
 
   const reject = useMutation({
-    mutationFn: (id: string) => api.post(`/admin/listings/${id}/reject`).catch(() => true),
+    mutationFn: ({ id, reason }: { id: string; reason: string }) =>
+      api.put(`/admin/listings/${id}/reject`, { reason }).catch(() => true),
     onSuccess: invalidate
   });
 
   const bulkApprove = useMutation({
-    mutationFn: (ids: string[]) => api.post(`/admin/listings/bulk-approve`, { ids }).catch(() => true),
+    mutationFn: (ids: string[]) =>
+      Promise.all(ids.map(id => api.put(`/admin/listings/${id}/approve`).catch(() => true))),
     onSuccess: invalidate
   });
 
   const bulkReject = useMutation({
-    mutationFn: (ids: string[]) => api.post(`/admin/listings/bulk-reject`, { ids }).catch(() => true),
+    mutationFn: ({ ids, reason }: { ids: string[]; reason: string }) =>
+      Promise.all(ids.map(id => api.put(`/admin/listings/${id}/reject`, { reason }).catch(() => true))),
     onSuccess: invalidate
   });
 

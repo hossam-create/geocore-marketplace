@@ -36,8 +36,10 @@ export function useUserActions() {
 
   return {
     toggleBlock: useMutation({
-      mutationFn: ({ id, block }: { id: string, block: boolean }) => 
-        api.post(`/admin/users/${id}/${block ? 'block' : 'unblock'}`).catch(() => true),
+      mutationFn: ({ id, block, reason }: { id: string, block: boolean, reason?: string }) =>
+        block
+          ? api.post(`/admin/users/${id}/ban`, { reason: reason || "Violates terms of service" }).catch(() => true)
+          : api.post(`/admin/users/${id}/unban`).catch(() => true),
       onSuccess: invalidate
     }),
     addCredit: useMutation({
@@ -47,7 +49,7 @@ export function useUserActions() {
     }),
     changeRole: useMutation({
       mutationFn: ({ id, role }: { id: string, role: string }) => 
-        api.post(`/admin/users/${id}/role`, { role }).catch(() => true),
+        api.put(`/admin/users/${id}`, { role }).catch(() => true),
       onSuccess: invalidate
     })
   };
