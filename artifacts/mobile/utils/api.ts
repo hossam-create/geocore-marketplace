@@ -50,6 +50,12 @@ export const authAPI = {
     api.post("/auth/login", { email, password }),
   register: (name: string, email: string, password: string, phone?: string) =>
     api.post("/auth/register", { name, email, password, phone }),
+  socialLogin: (
+    provider: "google" | "apple" | "facebook",
+    token: string,
+    name?: string,
+    email?: string
+  ) => api.post("/auth/social", { provider, token, name, email }),
   logout: () => api.post("/auth/logout"),
   me: () => api.get("/users/me"),
 };

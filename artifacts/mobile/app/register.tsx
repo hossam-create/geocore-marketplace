@@ -17,6 +17,7 @@ import {
 
 import Colors from "@/constants/colors";
 import { useAuthStore } from "@/store/authStore";
+import SocialAuthButtons from "@/components/SocialAuthButtons";
 
 export default function RegisterScreen() {
   const colorScheme = useColorScheme();
@@ -84,6 +85,16 @@ export default function RegisterScreen() {
           <Text style={[styles.cardTitle, { color: colors.text }]}>
             Join GeoCore
           </Text>
+
+          <SocialAuthButtons mode="register" />
+
+          <View style={styles.divider}>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.dividerText, { color: colors.textTertiary }]}>
+              or register with email
+            </Text>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+          </View>
 
           {[
             { label: "Full Name", icon: "user", value: name, setter: setName, placeholder: "Ahmed Al-Rashid", type: "default" },
@@ -259,6 +270,19 @@ const styles = StyleSheet.create({
   input: {
     flex: 1,
     fontSize: 15,
+    fontFamily: "Inter_400Regular",
+  },
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+  },
+  dividerText: {
+    fontSize: 12,
     fontFamily: "Inter_400Regular",
   },
   primaryBtn: {

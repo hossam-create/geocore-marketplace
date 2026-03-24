@@ -28,6 +28,12 @@ interface AuthState {
     password: string,
     phone?: string
   ) => Promise<void>;
+  socialLogin: (
+    provider: "google" | "apple" | "facebook",
+    token: string,
+    name?: string,
+    email?: string
+  ) => Promise<void>;
   logout: () => Promise<void>;
   restoreSession: () => Promise<void>;
   clearError: () => void;
@@ -67,6 +73,31 @@ export const useAuthStore = create<AuthState>((set) => ({
         err?.response?.data?.message ??
         err?.message ??
         "Login failed. Please check your credentials.";
+      set({ error: msg, isLoading: false });
+      throw err;
+    }
+  },
+
+  socialLogin: async (provider, token, name, email) => {
+    set({ isLoading: true, error: null });
+    try {
+      const { data } = await authAPI.socialLogin(provider, token, name, email);
+      const payload = data?.data ?? data;
+      const accessToken = payload.access_token ?? payload.token;
+      const refreshToken = payload.refresh_token ?? "";
+      const user = payload.user;
+      if (accessToken) {
+        await SecureStore.setItemAsync("access_token", accessToken);
+      }
+      if (refreshToken) {
+        await SecureStore.setItemAsync("refresh_token", refreshToken);
+      }
+      set({ user, isAuthenticated: true, isLoading: false });
+    } catch (err: any) {
+      const msg =
+        err?.response?.data?.message ??
+        err?.message ??
+        `${provider} sign-in failed. Please try again.`;
       set({ error: msg, isLoading: false });
       throw err;
     }

@@ -17,6 +17,7 @@ import {
 
 import Colors from "@/constants/colors";
 import { useAuthStore } from "@/store/authStore";
+import SocialAuthButtons from "@/components/SocialAuthButtons";
 
 export default function LoginScreen() {
   const colorScheme = useColorScheme();
@@ -73,6 +74,16 @@ export default function LoginScreen() {
           <Text style={[styles.cardTitle, { color: colors.text }]}>
             Sign in
           </Text>
+
+          <SocialAuthButtons mode="login" />
+
+          <View style={styles.divider}>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+            <Text style={[styles.dividerText, { color: colors.textTertiary }]}>
+              or use email
+            </Text>
+            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
+          </View>
 
           <View style={styles.field}>
             <Text style={[styles.label, { color: colors.textSecondary }]}>
@@ -148,12 +159,6 @@ export default function LoginScreen() {
               {isLoading ? "Signing in…" : "Sign In"}
             </Text>
           </Pressable>
-
-          <View style={styles.divider}>
-            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-            <Text style={[styles.dividerText, { color: colors.textTertiary }]}>or</Text>
-            <View style={[styles.dividerLine, { backgroundColor: colors.border }]} />
-          </View>
 
           <Pressable
             onPress={() => router.push("/register")}
@@ -238,19 +243,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     fontFamily: "Inter_400Regular",
   },
-  primaryBtn: {
-    backgroundColor: "#0071CE",
-    borderRadius: 10,
-    height: 52,
-    alignItems: "center",
-    justifyContent: "center",
-    marginTop: 4,
-  },
-  primaryBtnText: {
-    color: "#fff",
-    fontSize: 16,
-    fontFamily: "Inter_600SemiBold",
-  },
   divider: {
     flexDirection: "row",
     alignItems: "center",
@@ -263,6 +255,19 @@ const styles = StyleSheet.create({
   dividerText: {
     fontSize: 12,
     fontFamily: "Inter_400Regular",
+  },
+  primaryBtn: {
+    backgroundColor: "#0071CE",
+    borderRadius: 10,
+    height: 52,
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: 4,
+  },
+  primaryBtnText: {
+    color: "#fff",
+    fontSize: 16,
+    fontFamily: "Inter_600SemiBold",
   },
   secondaryBtn: {
     borderWidth: 1.5,
