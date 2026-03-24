@@ -241,7 +241,7 @@ export function Header() {
               <span>
                 <Link href="/login" className="text-[#FFC220] hover:underline font-semibold">Sign in</Link>
                 {" "}or{" "}
-                <Link href="/register" className="hover:text-white transition-colors">Register</Link>
+                <Link href="/register" className="text-[#FFC220] hover:underline font-semibold">Register</Link>
               </span>
             )}
             <span className="text-white/30">|</span>
