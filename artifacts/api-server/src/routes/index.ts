@@ -8,6 +8,7 @@ import aiPricingRouter from "./ai-pricing";
 import mediaRouter from "./media";
 import authRouter from "./auth";
 import aiSearchRouter from "./ai-search";
+import aiRecommendRouter from "./ai-recommend";
 
 const router: IRouter = Router();
 
@@ -20,5 +21,6 @@ router.use(aiPricingRouter);
 router.use("/v1/media", mediaRouter);
 router.use(authRouter);
 router.use(aiSearchRouter);
+router.use("/v1/ai/recommend", aiRecommendRouter);
 
 export default router;

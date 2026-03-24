@@ -8,6 +8,8 @@ import { CountdownTimer } from "@/components/ui/CountdownTimer";
 import { useAuthStore } from "@/store/auth";
 import { Heart, Star, MessageCircle, Share2, ChevronLeft, TrendingDown, Layers, Trophy, Store } from "lucide-react";
 import { getAuctionType, AUCTION_TYPE_BADGE } from "@/lib/auctionTypes";
+import { SimilarListings } from "@/components/listings/SimilarListings";
+import { ALL_LISTINGS } from "@/lib/recommendations";
 
 const MOCK_DUTCH_EXTRA = {
   auction_type: "dutch",
@@ -210,11 +212,39 @@ export default function ListingDetailPage() {
   const [bidAmount, setBidAmount] = useState("");
   const [bidMessage, setBidMessage] = useState("");
 
-  const { data: listing, isLoading, error } = useQuery({
+  const { data: apiListing, isLoading, error } = useQuery({
     queryKey: ["listing", id],
-    queryFn: () => api.get(`/listings/${id}`).then((r) => r.data.data),
-    retry: 1,
+    queryFn: () => api.get(`/listings/${id}`, { timeout: 4000 }).then((r) => r.data.data),
+    retry: 0,
+    staleTime: 30_000,
   });
+
+  // Mock fallback for demo listing IDs (lst_001 – lst_020)
+  const mockFallbackListing = (() => {
+    if (apiListing) return null;
+    const mockItem = ALL_LISTINGS.find(l => l.id === id);
+    if (!mockItem) return null;
+    return {
+      id: mockItem.id,
+      title: mockItem.title,
+      description: `Premium ${mockItem.category.toLowerCase()} listing available in ${mockItem.location}. In ${mockItem.condition.toLowerCase()} condition. Contact the seller for more details or to arrange a viewing.`,
+      price: mockItem.price,
+      currency: mockItem.currency,
+      category: { slug: mockItem.category.toLowerCase().replace(/\s+/g, "-"), name: mockItem.category },
+      location: { city: mockItem.location.split(",")[0].trim(), country: "UAE" },
+      condition: mockItem.condition,
+      images: [{ url: mockItem.image }],
+      type: "fixed",
+      is_auction: false,
+      seller: { id: "seller_demo", name: mockItem.seller, rating: mockItem.rating, verified: true },
+      attributes: {},
+      created_at: mockItem.created_at,
+      views: 247,
+      saves: 38,
+    };
+  })();
+
+  const listing = apiListing || mockFallbackListing;
 
   const bidMutation = useMutation({
     mutationFn: (amount: number) =>
@@ -260,7 +290,7 @@ export default function ListingDetailPage() {
     );
   }
 
-  if (error || !listing) {
+  if (!listing) {
     return (
       <div className="text-center py-20 text-gray-400">
         <p className="text-5xl mb-4">😕</p>
@@ -528,6 +558,34 @@ export default function ListingDetailPage() {
           </div>
         </div>
       </div>
+
+      {/* ── Similar Listings (AI Recommendation Engine) ────────────────────── */}
+      {(() => {
+        // Find in local catalog or build from current listing data
+        const catalogItem = ALL_LISTINGS.find(l => l.id === id);
+        const categoryStr = typeof listing.category === "string"
+          ? listing.category
+          : listing.category?.name || "Other";
+        const locationStr = typeof listing.location === "string"
+          ? listing.location
+          : listing.location?.city
+          ? `${listing.location.city}, UAE`
+          : "Dubai, UAE";
+        const forRec = catalogItem || {
+          id: id || "unknown",
+          title: listing.title || "Listing",
+          price: typeof price === "number" ? price : Number(price) || 0,
+          currency: listing.currency || "AED",
+          category: categoryStr,
+          location: locationStr,
+          condition: listing.condition || "Good",
+          image: images[0] || `https://picsum.photos/seed/${id}/400/300`,
+          seller: listing.seller?.name || "Seller",
+          rating: listing.seller?.rating || 4.5,
+          created_at: listing.created_at || new Date().toISOString(),
+        };
+        return <SimilarListings listing={forRec} />;
+      })()}
     </div>
   );
 }
