@@ -188,7 +188,7 @@ const CATEGORY_LINKS = [
   { label: "Furniture", href: "/listings?category=furniture", key: "furniture" },
   { label: "Sports", href: "/listings?category=sports", key: "sports" },
   { label: "Gaming", href: "/listings?category=gaming", key: "gaming" },
-  { label: "🏪 Stores", href: "/stores", key: null },
+  { label: "🏷️ Brand Outlet", href: "/stores", key: null },
 ];
 
 const ALL_CATS = [
