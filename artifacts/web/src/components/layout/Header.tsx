@@ -43,7 +43,7 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
       { label: "Motorcycles", href: "/listings?category=vehicles&q=motorcycle" },
       { label: "Boats & Marine", href: "/listings?category=vehicles&q=boat" },
       { label: "Heavy Vehicles & Trucks", href: "/listings?category=vehicles&q=truck" },
-      { label: "Vehicle Parts", href: "/listings?category=vehicles&q=parts" },
+      { label: "Vehicle Parts & Accessories", href: "/listings?category=vehicles&q=parts" },
       { label: "Electric Vehicles", href: "/listings?category=vehicles&q=electric" },
     ],
     more: [
@@ -78,9 +78,9 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
   },
   "real-estate": {
     popular: [
-      { label: "Apartments for Sale", href: "/listings?category=real-estate&q=apartment+sale" },
+      { label: "Apartments for Sale", href: "/listings?category=real-estate&q=apartment" },
       { label: "Villas & Houses", href: "/listings?category=real-estate&q=villa" },
-      { label: "Apartments for Rent", href: "/listings?category=real-estate&q=apartment+rent" },
+      { label: "Apartments for Rent", href: "/listings?category=real-estate&q=rent" },
       { label: "Commercial Properties", href: "/listings?category=real-estate&q=commercial" },
       { label: "Land & Plots", href: "/listings?category=real-estate&q=land" },
       { label: "Off-Plan Projects", href: "/listings?category=real-estate&q=off+plan" },
@@ -114,7 +114,7 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
       { label: "Live Auctions", href: "/auctions" },
       { label: "New Arrivals", href: "/listings?category=jewelry&sort=newest" },
     ],
-    promo: { title: "Jewelry & Watches", subtitle: "Authentic luxury from trusted sellers.", cta: "Browse jewelry", imgSeed: "rolex-gold-watch-diamond", href: "/listings?category=jewelry", accent: "#b45309" },
+    promo: { title: "Jewelry & Watches", subtitle: "Authentic luxury from trusted GCC sellers.", cta: "Browse jewelry", imgSeed: "rolex-gold-watch-diamond", href: "/listings?category=jewelry", accent: "#b45309" },
   },
   furniture: {
     popular: [
@@ -140,7 +140,7 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
     popular: [
       { label: "Fitness Equipment", href: "/listings?category=sports&q=fitness" },
       { label: "Football & Soccer", href: "/listings?category=sports&q=football" },
-      { label: "Cycling", href: "/listings?category=sports&q=cycling" },
+      { label: "Cycling & Bikes", href: "/listings?category=sports&q=cycling" },
       { label: "Swimming & Water Sports", href: "/listings?category=sports&q=swimming" },
       { label: "Gym Equipment", href: "/listings?category=sports&q=gym" },
       { label: "Outdoor & Camping", href: "/listings?category=sports&q=camping" },
@@ -163,8 +163,8 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
       { label: "Nintendo Switch", href: "/listings?category=gaming&q=nintendo" },
       { label: "PC Gaming", href: "/listings?category=gaming&q=gaming+pc" },
       { label: "Games & Titles", href: "/listings?category=gaming&q=game+disc" },
-      { label: "Controllers", href: "/listings?category=gaming&q=controller" },
-      { label: "Gaming Chairs", href: "/listings?category=gaming&q=gaming+chair" },
+      { label: "Controllers & Accessories", href: "/listings?category=gaming&q=controller" },
+      { label: "Gaming Chairs & Desks", href: "/listings?category=gaming&q=gaming+chair" },
     ],
     more: [
       { label: "Sony PlayStation", href: "/listings?category=gaming&q=sony" },
@@ -196,90 +196,12 @@ const ALL_CATS = [
   "Fashion", "Furniture", "Jewelry", "Tools", "Gaming", "Books", "Sports",
 ];
 
-/* ─── Mega Dropdown ─── */
-function MegaDropdown({ data }: { data: MegaMenuData }) {
-  return (
-    <div className="absolute top-full left-0 z-50 pt-1 w-[700px]">
-      <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex">
-
-        {/* Popular subcategories */}
-        <div className="w-56 border-r border-gray-100 p-5 shrink-0">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
-            Most popular
-          </p>
-          <ul className="space-y-0.5">
-            {data.popular.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 px-2 py-1.5 rounded-lg transition-colors group"
-                >
-                  <ChevronRight size={12} className="text-gray-300 group-hover:text-[#0071CE] shrink-0" />
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* More categories */}
-        <div className="w-48 border-r border-gray-100 p-5 shrink-0">
-          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
-            More categories
-          </p>
-          <ul className="space-y-0.5">
-            {data.more.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 px-2 py-1.5 rounded-lg transition-colors group"
-                >
-                  <ChevronRight size={12} className="text-gray-300 group-hover:text-[#0071CE] shrink-0" />
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        {/* Promo card */}
-        <div className="flex-1 p-4 flex items-stretch">
-          <Link
-            href={data.promo.href}
-            className="flex-1 rounded-xl overflow-hidden relative group cursor-pointer"
-            style={{ background: `linear-gradient(135deg, ${data.promo.accent}22, ${data.promo.accent}44)` }}
-          >
-            <img
-              src={`https://picsum.photos/seed/${data.promo.imgSeed}/400/280`}
-              alt={data.promo.title}
-              className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-opacity"
-            />
-            <div className="relative z-10 p-5 h-full flex flex-col justify-between">
-              <div>
-                <h3 className="text-xl font-black text-gray-900 leading-tight">{data.promo.title}</h3>
-                <p className="text-sm text-gray-700 mt-1 leading-relaxed">{data.promo.subtitle}</p>
-              </div>
-              <span
-                className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full text-white transition-all w-fit"
-                style={{ backgroundColor: data.promo.accent }}
-              >
-                {data.promo.cta} <ChevronRight size={13} />
-              </span>
-            </div>
-          </Link>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ─── Main Header ─── */
 export function Header() {
   const [query, setQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("All Categories");
   const [catOpen, setCatOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
-  const menuTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, navigate] = useLocation();
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -290,16 +212,19 @@ export function Header() {
   };
 
   const openMenu = (key: string | null) => {
-    if (menuTimeout.current) clearTimeout(menuTimeout.current);
-    if (key) setActiveMenu(key);
+    if (closeTimer.current) clearTimeout(closeTimer.current);
+    setActiveMenu(key);
   };
 
-  const closeMenu = () => {
-    menuTimeout.current = setTimeout(() => setActiveMenu(null), 150);
+  const scheduleClose = () => {
+    closeTimer.current = setTimeout(() => setActiveMenu(null), 180);
   };
+
+  const activeMegaData = activeMenu ? MEGA_MENUS[activeMenu] : null;
 
   return (
-    <header className="bg-[#0071CE] sticky top-0 z-50 shadow-md">
+    /* position:relative so absolute mega-panel is positioned against the header */
+    <header className="bg-[#0071CE] sticky top-0 z-50 shadow-md" style={{ position: "sticky" }}>
 
       {/* ── Top utility bar ── */}
       <div className="bg-[#004F9A] text-white/80 text-xs">
@@ -354,7 +279,6 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Search bar + Advanced */}
         <div className="flex-1 flex items-center gap-2 max-w-3xl">
           <form onSubmit={handleSearch} className="flex-1 flex">
             <div className="flex flex-1 bg-white rounded-full overflow-hidden shadow-inner">
@@ -409,7 +333,6 @@ export function Header() {
           </Link>
         </div>
 
-        {/* Right icons */}
         <div className="flex items-center gap-2 shrink-0 text-white">
           {isAuthenticated ? (
             <>
@@ -442,34 +365,119 @@ export function Header() {
         </div>
       </div>
 
-      {/* ── Category nav bar with Mega Menu ── */}
+      {/* ── Category nav bar ── */}
       <div className="bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-0.5 overflow-x-auto scrollbar-none py-0.5">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-0.5 py-0.5 overflow-x-auto scrollbar-none">
           {CATEGORY_LINKS.map((item) => (
-            <div
+            <button
               key={item.href}
-              className="relative"
               onMouseEnter={() => openMenu(item.key)}
-              onMouseLeave={closeMenu}
+              onMouseLeave={scheduleClose}
+              onClick={() => navigate(item.href)}
+              className={`whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium flex items-center gap-1 ${activeMenu === item.key && item.key ? "text-[#0071CE] bg-blue-50" : ""}`}
             >
-              <Link
-                href={item.href}
-                className={`whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium flex items-center gap-1 ${activeMenu === item.key ? "text-[#0071CE] bg-blue-50" : ""}`}
-              >
-                {item.label}
-                {item.key && <ChevronDown size={11} className={`transition-transform ${activeMenu === item.key ? "rotate-180" : ""}`} />}
-              </Link>
-
-              {/* Mega Dropdown */}
-              {item.key && activeMenu === item.key && MEGA_MENUS[item.key] && (
-                <div onMouseEnter={() => openMenu(item.key)} onMouseLeave={closeMenu}>
-                  <MegaDropdown data={MEGA_MENUS[item.key]} />
-                </div>
+              {item.label}
+              {item.key && (
+                <ChevronDown
+                  size={11}
+                  className={`transition-transform duration-200 ${activeMenu === item.key ? "rotate-180 text-[#0071CE]" : "text-gray-400"}`}
+                />
               )}
-            </div>
+            </button>
           ))}
         </div>
       </div>
+
+      {/* ── Mega dropdown panel — rendered at header level, NOT inside the nav overflow container ── */}
+      {activeMegaData && (
+        <div
+          className="absolute left-0 right-0 z-[60]"
+          style={{ top: "100%" }}
+          onMouseEnter={() => openMenu(activeMenu)}
+          onMouseLeave={scheduleClose}
+        >
+          <div className="max-w-7xl mx-auto px-4 pb-4">
+            <div className="bg-white rounded-b-2xl shadow-2xl border border-t-0 border-gray-200 overflow-hidden flex">
+
+              {/* Column 1: Most popular */}
+              <div className="w-56 border-r border-gray-100 p-5 shrink-0 bg-gray-50">
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
+                  Most popular
+                </p>
+                <ul className="space-y-0.5">
+                  {activeMegaData.popular.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setActiveMenu(null)}
+                        className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 px-2 py-1.5 rounded-lg transition-colors group"
+                      >
+                        <ChevronRight size={12} className="text-gray-300 group-hover:text-[#0071CE] shrink-0" />
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 2: More categories */}
+              <div className="w-48 border-r border-gray-100 p-5 shrink-0">
+                <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
+                  More categories
+                </p>
+                <ul className="space-y-0.5">
+                  {activeMegaData.more.map((item) => (
+                    <li key={item.label}>
+                      <Link
+                        href={item.href}
+                        onClick={() => setActiveMenu(null)}
+                        className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 px-2 py-1.5 rounded-lg transition-colors group"
+                      >
+                        <ChevronRight size={12} className="text-gray-300 group-hover:text-[#0071CE] shrink-0" />
+                        {item.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              {/* Column 3: Promo card with image */}
+              <div className="flex-1 p-4">
+                <Link
+                  href={activeMegaData.promo.href}
+                  onClick={() => setActiveMenu(null)}
+                  className="block h-full rounded-xl overflow-hidden relative group cursor-pointer min-h-[200px]"
+                >
+                  <img
+                    src={`https://picsum.photos/seed/${activeMegaData.promo.imgSeed}/600/300`}
+                    alt={activeMegaData.promo.title}
+                    className="absolute inset-0 w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                  />
+                  {/* Dark gradient overlay */}
+                  <div className="absolute inset-0 bg-gradient-to-r from-black/70 via-black/40 to-transparent" />
+                  {/* Text */}
+                  <div className="relative z-10 p-6 h-full flex flex-col justify-between">
+                    <div>
+                      <h3 className="text-2xl font-black text-white leading-tight">
+                        {activeMegaData.promo.title}
+                      </h3>
+                      <p className="text-sm text-white/80 mt-1.5 leading-relaxed max-w-xs">
+                        {activeMegaData.promo.subtitle}
+                      </p>
+                    </div>
+                    <span
+                      className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold px-5 py-2 rounded-full text-white w-fit shadow-lg hover:opacity-90 transition-opacity"
+                      style={{ backgroundColor: activeMegaData.promo.accent }}
+                    >
+                      {activeMegaData.promo.cta} <ChevronRight size={14} />
+                    </span>
+                  </div>
+                </Link>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   );
 }
