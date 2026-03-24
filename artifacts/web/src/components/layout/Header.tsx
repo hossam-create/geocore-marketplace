@@ -473,14 +473,14 @@ export function Header() {
         </div>
       </div>
 
-      {/* ── Category nav bar ── */}
-      <div className="bg-white border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-0 py-0 overflow-x-auto scrollbar-none h-10">
-          {/* Departments – boxed like Walmart */}
+      {/* ── Category nav bar — light gray outer, white boxes inner (Walmart style) ── */}
+      <div className="bg-[#f2f2f2] border-b border-gray-300">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1.5 py-1.5 overflow-x-auto scrollbar-none">
+          {/* Departments – bordered white box */}
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap shrink-0 h-7 px-3 text-[13px] flex items-center gap-1.5 rounded border transition-colors mr-2 ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-500 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+            className={`whitespace-nowrap shrink-0 h-7 px-3 text-[13px] flex items-center gap-1.5 rounded border bg-white transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-400 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
             Departments
             <ChevronDown size={12} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
@@ -492,17 +492,17 @@ export function Header() {
               onMouseEnter={() => openMenu(item.key)}
               onMouseLeave={scheduleClose}
               onClick={() => navigate(item.href)}
-              className={`whitespace-nowrap px-3.5 h-full text-[13px] transition-colors flex items-center gap-1 border-b-2 ${activeMenu === item.key && item.key ? "text-[#0071CE] border-[#0071CE]" : "text-gray-800 border-transparent hover:text-[#0071CE]"}`}
+              className={`whitespace-nowrap px-3 h-7 text-[13px] transition-colors flex items-center gap-1 rounded bg-white border ${activeMenu === item.key && item.key ? "border-[#0071CE] text-[#0071CE]" : "border-transparent text-gray-800 hover:border-gray-300 hover:text-[#0071CE]"}`}
             >
               {item.label}
             </button>
           ))}
 
-          {/* More button – boxed like Departments */}
+          {/* More button – bordered white box */}
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap ml-auto shrink-0 h-7 px-3 text-[13px] flex items-center gap-1 rounded border transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-500 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+            className={`whitespace-nowrap ml-auto shrink-0 h-7 px-3 text-[13px] flex items-center gap-1 rounded border bg-white transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-400 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
             More
             <ChevronDown size={12} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
