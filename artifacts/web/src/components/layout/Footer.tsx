@@ -98,22 +98,28 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 pt-6 border-t border-white/10">
           <div>
             <h4 className="text-sm font-semibold text-white mb-3">Stay connected</h4>
-            <div className="flex gap-4">
-              {[
-                { icon: <Facebook size={18} />, label: "Facebook", href: "#" },
-                { icon: <Twitter size={18} />, label: "X", href: "#" },
-                { icon: <Instagram size={18} />, label: "Instagram", href: "#" },
-                { icon: <Youtube size={18} />, label: "YouTube", href: "#" },
-              ].map((s) => (
-                <a
-                  key={s.label}
-                  href={s.href}
-                  className="flex items-center gap-1.5 text-white hover:text-[#FFC220] transition-colors text-sm"
-                >
-                  {s.icon}
-                  <span className="hidden sm:inline">{s.label}</span>
-                </a>
-              ))}
+            <div className="flex gap-3">
+              {/* Facebook */}
+              <a href="#" title="Facebook"
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-[#1877F2] hover:opacity-90 transition-opacity shadow-sm">
+                <Facebook size={17} className="text-white" />
+              </a>
+              {/* X / Twitter */}
+              <a href="#" title="X"
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-black hover:opacity-80 transition-opacity shadow-sm">
+                <Twitter size={17} className="text-white" />
+              </a>
+              {/* Instagram — gradient background */}
+              <a href="#" title="Instagram"
+                className="w-9 h-9 rounded-full flex items-center justify-center hover:opacity-90 transition-opacity shadow-sm"
+                style={{ background: "radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%)" }}>
+                <Instagram size={17} className="text-white" />
+              </a>
+              {/* YouTube */}
+              <a href="#" title="YouTube"
+                className="w-9 h-9 rounded-full flex items-center justify-center bg-[#FF0000] hover:opacity-90 transition-opacity shadow-sm">
+                <Youtube size={17} className="text-white" />
+              </a>
             </div>
           </div>
 
