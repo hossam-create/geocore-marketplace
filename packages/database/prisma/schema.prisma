@@ -1,0 +1,597 @@
+// GeoCore Marketplace — Production Database Schema
+  // Supports: millions of users, listings, auctions, crowdshipping, wallet, messaging
+  // PostgreSQL + Prisma ORM
+
+  generator client {
+    provider = "prisma-client-js"
+  }
+
+  datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // ENUMS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  enum UserRole {
+    BUYER
+    SELLER
+    TRAVELER
+    ADMIN
+    MODERATOR
+    SUPPORT
+  }
+
+  enum UserStatus {
+    ACTIVE
+    INACTIVE
+    SUSPENDED
+    PENDING_VERIFICATION
+    BANNED
+  }
+
+  enum KYCStatus {
+    NOT_STARTED
+    PENDING
+    UNDER_REVIEW
+    APPROVED
+    REJECTED
+    EXPIRED
+  }
+
+  enum AccountType {
+    PERSONAL
+    BUSINESS
+  }
+
+  enum ListingStatus {
+    DRAFT
+    ACTIVE
+    PAUSED
+    SOLD
+    EXPIRED
+    REMOVED
+  }
+
+  enum ListingCondition {
+    NEW
+    LIKE_NEW
+    GOOD
+    FAIR
+    PARTS_ONLY
+  }
+
+  enum ListingType {
+    FIXED_PRICE
+    AUCTION
+    NEGOTIABLE
+    FREE
+  }
+
+  enum AuctionStatus {
+    UPCOMING
+    LIVE
+    ENDED
+    CANCELLED
+    SETTLED
+  }
+
+  enum OrderType {
+    MARKETPLACE
+    AUCTION
+    CROWDSHIPPING
+    P2P_EXCHANGE
+  }
+
+  enum OrderStatus {
+    PENDING
+    CONFIRMED
+    PROCESSING
+    READY_FOR_PICKUP
+    IN_TRANSIT
+    DELIVERED
+    COMPLETED
+    CANCELLED
+    REFUNDED
+    DISPUTED
+  }
+
+  enum TripStatus {
+    OPEN
+    FULL
+    COMPLETED
+    CANCELLED
+  }
+
+  enum ShippingRequestStatus {
+    OPEN
+    MATCHED
+    IN_TRANSIT
+    DELIVERED
+    COMPLETED
+    CANCELLED
+    DISPUTED
+  }
+
+  enum WalletTransactionType {
+    DEPOSIT
+    WITHDRAWAL
+    PAYMENT
+    REFUND
+    ESCROW_HOLD
+    ESCROW_RELEASE
+    COMMISSION
+    BONUS
+  }
+
+  enum EscrowStatus {
+    HOLDING
+    RELEASED_TO_SELLER
+    REFUNDED_TO_BUYER
+    DISPUTED
+  }
+
+  enum MessageType {
+    TEXT
+    IMAGE
+    OFFER
+    SYSTEM
+  }
+
+  enum NotificationType {
+    BID_PLACED
+    BID_OUTBID
+    AUCTION_WON
+    AUCTION_ENDED
+    ORDER_CONFIRMED
+    ORDER_SHIPPED
+    ORDER_DELIVERED
+    PAYMENT_RECEIVED
+    MESSAGE_RECEIVED
+    TRIP_MATCHED
+    SHIPPING_OFFER
+    REVIEW_RECEIVED
+    KYC_APPROVED
+    KYC_REJECTED
+    SYSTEM
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // USERS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model User {
+    id               String      @id @default(uuid())
+    email            String      @unique
+    phone            String?     @unique
+    passwordHash     String      @map("password_hash")
+    role             UserRole    @default(BUYER)
+    status           UserStatus  @default(PENDING_VERIFICATION)
+    kycStatus        KYCStatus   @default(NOT_STARTED) @map("kyc_status")
+    accountType      AccountType @default(PERSONAL) @map("account_type")
+    emailVerifiedAt  DateTime?   @map("email_verified_at")
+    phoneVerifiedAt  DateTime?   @map("phone_verified_at")
+    lastLoginAt      DateTime?   @map("last_login_at")
+    createdAt        DateTime    @default(now()) @map("created_at")
+    updatedAt        DateTime    @updatedAt @map("updated_at")
+    deletedAt        DateTime?   @map("deleted_at")
+
+    profile          UserProfile?
+    listings         Listing[]
+    bids             Bid[]
+    buyerOrders      Order[]        @relation("BuyerOrders")
+    sellerOrders     Order[]        @relation("SellerOrders")
+    wallet           Wallet?
+    sentMessages     Message[]      @relation("SentMessages")
+    conversations    ConversationParticipant[]
+    notifications    Notification[]
+    trips            Trip[]
+    shippingRequests ShippingRequest[]
+    watchlistItems   WatchlistItem[]
+    reviewsGiven     Review[]       @relation("ReviewsGiven")
+    reviewsReceived  Review[]       @relation("ReviewsReceived")
+    refreshTokens    RefreshToken[]
+
+    @@index([email])
+    @@index([phone])
+    @@index([status])
+    @@index([createdAt])
+    @@map("users")
+  }
+
+  model UserProfile {
+    userId      String   @id @map("user_id")
+    firstName   String   @map("first_name")
+    lastName    String   @map("last_name")
+    displayName String?  @map("display_name")
+    avatar      String?
+    bio         String?  @db.Text
+    country     String?
+    city        String?
+    language    String   @default("ar")
+    rating      Float    @default(0)
+    reviewCount Int      @default(0) @map("review_count")
+    isVerified  Boolean  @default(false) @map("is_verified")
+    createdAt   DateTime @default(now()) @map("created_at")
+    updatedAt   DateTime @updatedAt @map("updated_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@map("user_profiles")
+  }
+
+  model RefreshToken {
+    id        String   @id @default(uuid())
+    userId    String   @map("user_id")
+    token     String   @unique
+    expiresAt DateTime @map("expires_at")
+    createdAt DateTime @default(now()) @map("created_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([token])
+    @@index([userId])
+    @@map("refresh_tokens")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // LISTINGS & CATEGORIES
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Category {
+    id          String     @id @default(uuid())
+    slug        String     @unique
+    name        String
+    nameAr      String     @map("name_ar")
+    icon        String?
+    parentId    String?    @map("parent_id")
+    sortOrder   Int        @default(0) @map("sort_order")
+    isActive    Boolean    @default(true) @map("is_active")
+
+    parent      Category?  @relation("CategoryTree", fields: [parentId], references: [id])
+    children    Category[] @relation("CategoryTree")
+    listings    Listing[]
+
+    @@index([slug])
+    @@index([parentId])
+    @@map("categories")
+  }
+
+  model Listing {
+    id          String           @id @default(uuid())
+    sellerId    String           @map("seller_id")
+    categoryId  String?          @map("category_id")
+    title       String
+    description String           @db.Text
+    price       Decimal          @db.Decimal(12, 2)
+    currency    String           @default("AED")
+    condition   ListingCondition @default(NEW)
+    type        ListingType      @default(FIXED_PRICE)
+    status      ListingStatus    @default(DRAFT)
+    country     String           @default("AE")
+    city        String
+    viewCount   Int              @default(0) @map("view_count")
+    featured    Boolean          @default(false)
+    expiresAt   DateTime?        @map("expires_at")
+    createdAt   DateTime         @default(now()) @map("created_at")
+    updatedAt   DateTime         @updatedAt @map("updated_at")
+    deletedAt   DateTime?        @map("deleted_at")
+
+    seller       User           @relation(fields: [sellerId], references: [id])
+    category     Category?      @relation(fields: [categoryId], references: [id])
+    images       ListingImage[]
+    auction      Auction?
+    orders       Order[]
+    watchlist    WatchlistItem[]
+
+    @@index([sellerId])
+    @@index([categoryId])
+    @@index([status])
+    @@index([country, city])
+    @@index([createdAt])
+    @@index([price])
+    @@map("listings")
+  }
+
+  model ListingImage {
+    id        String  @id @default(uuid())
+    listingId String  @map("listing_id")
+    url       String
+    altText   String? @map("alt_text")
+    sortOrder Int     @default(0) @map("sort_order")
+    isPrimary Boolean @default(false) @map("is_primary")
+
+    listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+    @@index([listingId])
+    @@map("listing_images")
+  }
+
+  model WatchlistItem {
+    userId    String   @map("user_id")
+    listingId String   @map("listing_id")
+    createdAt DateTime @default(now()) @map("created_at")
+
+    user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+    listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+
+    @@id([userId, listingId])
+    @@map("watchlist_items")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // AUCTIONS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Auction {
+    id            String        @id @default(uuid())
+    listingId     String        @unique @map("listing_id")
+    startPrice    Decimal       @map("start_price") @db.Decimal(12, 2)
+    currentPrice  Decimal       @map("current_price") @db.Decimal(12, 2)
+    reservePrice  Decimal?      @map("reserve_price") @db.Decimal(12, 2)
+    buyNowPrice   Decimal?      @map("buy_now_price") @db.Decimal(12, 2)
+    bidCount      Int           @default(0) @map("bid_count")
+    winnerId      String?       @map("winner_id")
+    status        AuctionStatus @default(UPCOMING)
+    startsAt      DateTime      @map("starts_at")
+    endsAt        DateTime      @map("ends_at")
+    createdAt     DateTime      @default(now()) @map("created_at")
+    updatedAt     DateTime      @updatedAt @map("updated_at")
+
+    listing Listing @relation(fields: [listingId], references: [id])
+    bids    Bid[]
+
+    @@index([status])
+    @@index([endsAt])
+    @@map("auctions")
+  }
+
+  model Bid {
+    id        String   @id @default(uuid())
+    auctionId String   @map("auction_id")
+    bidderId  String   @map("bidder_id")
+    amount    Decimal  @db.Decimal(12, 2)
+    isWinning Boolean  @default(false) @map("is_winning")
+    createdAt DateTime @default(now()) @map("created_at")
+
+    auction Auction @relation(fields: [auctionId], references: [id])
+    bidder  User    @relation(fields: [bidderId], references: [id])
+
+    @@index([auctionId])
+    @@index([bidderId])
+    @@index([createdAt])
+    @@map("bids")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // ORDERS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Order {
+    id          String      @id @default(uuid())
+    buyerId     String      @map("buyer_id")
+    sellerId    String      @map("seller_id")
+    listingId   String?     @map("listing_id")
+    type        OrderType   @default(MARKETPLACE)
+    status      OrderStatus @default(PENDING)
+    totalAmount Decimal     @map("total_amount") @db.Decimal(12, 2)
+    currency    String      @default("AED")
+    notes       String?     @db.Text
+    createdAt   DateTime    @default(now()) @map("created_at")
+    updatedAt   DateTime    @updatedAt @map("updated_at")
+
+    buyer   User     @relation("BuyerOrders", fields: [buyerId], references: [id])
+    seller  User     @relation("SellerOrders", fields: [sellerId], references: [id])
+    listing Listing? @relation(fields: [listingId], references: [id])
+    escrow  EscrowAccount?
+
+    @@index([buyerId])
+    @@index([sellerId])
+    @@index([status])
+    @@index([createdAt])
+    @@map("orders")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // CROWDSHIPPING (from Mnbara)
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Trip {
+    id             String     @id @default(uuid())
+    travelerId     String     @map("traveler_id")
+    fromCountry    String     @map("from_country")
+    toCountry      String     @map("to_country")
+    fromCity       String?    @map("from_city")
+    toCity         String?    @map("to_city")
+    departureDate  DateTime   @map("departure_date")
+    arrivalDate    DateTime   @map("arrival_date")
+    maxWeightKg    Float      @default(5) @map("max_weight_kg")
+    availableSpace String?    @map("available_space")
+    serviceFeeMin  Decimal    @default(0) @map("service_fee_min") @db.Decimal(10, 2)
+    status         TripStatus @default(OPEN)
+    notes          String?    @db.Text
+    createdAt      DateTime   @default(now()) @map("created_at")
+    updatedAt      DateTime   @updatedAt @map("updated_at")
+
+    traveler         User              @relation(fields: [travelerId], references: [id])
+    shippingRequests ShippingRequest[]
+
+    @@index([travelerId])
+    @@index([fromCountry, toCountry])
+    @@index([departureDate])
+    @@index([status])
+    @@map("trips")
+  }
+
+  model ShippingRequest {
+    id          String                @id @default(uuid())
+    requesterId String                @map("requester_id")
+    tripId      String?               @map("trip_id")
+    itemName    String                @map("item_name")
+    itemUrl     String?               @map("item_url")
+    itemCategory String?              @map("item_category")
+    fromCountry String                @map("from_country")
+    toCountry   String                @map("to_country")
+    maxPrice    Decimal               @map("max_price") @db.Decimal(12, 2)
+    currency    String                @default("USD")
+    maxWeightKg Float?                @map("max_weight_kg")
+    rewardAmount Decimal             @map("reward_amount") @db.Decimal(10, 2)
+    status      ShippingRequestStatus @default(OPEN)
+    description String?               @db.Text
+    createdAt   DateTime              @default(now()) @map("created_at")
+    updatedAt   DateTime              @updatedAt @map("updated_at")
+
+    requester User  @relation(fields: [requesterId], references: [id])
+    trip      Trip? @relation(fields: [tripId], references: [id])
+
+    @@index([requesterId])
+    @@index([fromCountry, toCountry])
+    @@index([status])
+    @@map("shipping_requests")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // WALLET & PAYMENTS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Wallet {
+    id        String   @id @default(uuid())
+    userId    String   @unique @map("user_id")
+    balance   Decimal  @default(0) @db.Decimal(14, 2)
+    currency  String   @default("AED")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    user         User                @relation(fields: [userId], references: [id])
+    transactions WalletTransaction[]
+
+    @@map("wallets")
+  }
+
+  model WalletTransaction {
+    id          String                @id @default(uuid())
+    walletId    String                @map("wallet_id")
+    type        WalletTransactionType
+    amount      Decimal               @db.Decimal(12, 2)
+    balanceAfter Decimal             @map("balance_after") @db.Decimal(14, 2)
+    referenceId String?               @map("reference_id")
+    description String?
+    metadata    Json?
+    createdAt   DateTime              @default(now()) @map("created_at")
+
+    wallet Wallet @relation(fields: [walletId], references: [id])
+
+    @@index([walletId])
+    @@index([createdAt])
+    @@map("wallet_transactions")
+  }
+
+  model EscrowAccount {
+    id           String       @id @default(uuid())
+    orderId      String       @unique @map("order_id")
+    amount       Decimal      @db.Decimal(12, 2)
+    currency     String       @default("AED")
+    status       EscrowStatus @default(HOLDING)
+    heldAt       DateTime     @default(now()) @map("held_at")
+    releasedAt   DateTime?    @map("released_at")
+
+    order Order @relation(fields: [orderId], references: [id])
+
+    @@map("escrow_accounts")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // MESSAGING
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Conversation {
+    id        String   @id @default(uuid())
+    listingId String?  @map("listing_id")
+    createdAt DateTime @default(now()) @map("created_at")
+    updatedAt DateTime @updatedAt @map("updated_at")
+
+    participants ConversationParticipant[]
+    messages     Message[]
+
+    @@index([createdAt])
+    @@map("conversations")
+  }
+
+  model ConversationParticipant {
+    conversationId String   @map("conversation_id")
+    userId         String   @map("user_id")
+    joinedAt       DateTime @default(now()) @map("joined_at")
+    lastReadAt     DateTime? @map("last_read_at")
+
+    conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+    user         User         @relation(fields: [userId], references: [id])
+
+    @@id([conversationId, userId])
+    @@map("conversation_participants")
+  }
+
+  model Message {
+    id             String      @id @default(uuid())
+    conversationId String      @map("conversation_id")
+    senderId       String      @map("sender_id")
+    content        String      @db.Text
+    type           MessageType @default(TEXT)
+    metadata       Json?
+    readAt         DateTime?   @map("read_at")
+    createdAt      DateTime    @default(now()) @map("created_at")
+    deletedAt      DateTime?   @map("deleted_at")
+
+    conversation Conversation @relation(fields: [conversationId], references: [id])
+    sender       User         @relation("SentMessages", fields: [senderId], references: [id])
+
+    @@index([conversationId])
+    @@index([senderId])
+    @@index([createdAt])
+    @@map("messages")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // NOTIFICATIONS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Notification {
+    id        String           @id @default(uuid())
+    userId    String           @map("user_id")
+    type      NotificationType
+    title     String
+    body      String
+    data      Json?
+    readAt    DateTime?        @map("read_at")
+    createdAt DateTime         @default(now()) @map("created_at")
+
+    user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+    @@index([userId])
+    @@index([readAt])
+    @@index([createdAt])
+    @@map("notifications")
+  }
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // REVIEWS
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  model Review {
+    id         String   @id @default(uuid())
+    reviewerId String   @map("reviewer_id")
+    targetId   String   @map("target_id")
+    orderId    String?  @map("order_id")
+    rating     Int      // 1-5
+    comment    String?  @db.Text
+    createdAt  DateTime @default(now()) @map("created_at")
+
+    reviewer User @relation("ReviewsGiven", fields: [reviewerId], references: [id])
+    target   User @relation("ReviewsReceived", fields: [targetId], references: [id])
+
+    @@index([targetId])
+    @@index([reviewerId])
+    @@map("reviews")
+  }
+  

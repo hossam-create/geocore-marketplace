@@ -1,0 +1,21 @@
+{
+  "name": "geocore-marketplace",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GeoCore — GCC Marketplace Platform: Classifieds, Auctions, Crowdshipping",
+  "scripts": {
+    "dev": "pnpm --filter @geocore/api run dev",
+    "dev:web": "pnpm --filter @geocore/web run dev",
+    "build": "pnpm --recursive run build",
+    "db:generate": "pnpm --filter @geocore/database run generate",
+    "db:migrate": "pnpm --filter @geocore/database run migrate:dev",
+    "db:push": "pnpm --filter @geocore/database run push",
+    "db:studio": "pnpm --filter @geocore/database run studio",
+    "lint": "pnpm --recursive run lint",
+    "type-check": "pnpm --recursive run type-check"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=9.0.0"
+  }
+}
