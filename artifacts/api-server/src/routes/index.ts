@@ -5,6 +5,8 @@ import locationRouter from "./location";
 import validationRouter from "./validation";
 import kycRouter from "./kyc";
 import aiPricingRouter from "./ai-pricing";
+import mediaRouter from "./media";
+import authRouter from "./auth";
 
 const router: IRouter = Router();
 
@@ -14,5 +16,7 @@ router.use(locationRouter);
 router.use(validationRouter);
 router.use(kycRouter);
 router.use(aiPricingRouter);
+router.use("/v1/media", mediaRouter);
+router.use(authRouter);
 
 export default router;

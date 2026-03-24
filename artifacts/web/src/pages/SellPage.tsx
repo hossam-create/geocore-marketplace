@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import { useAuthStore } from "@/store/auth";
 import api from "@/lib/api";
 import { ChevronRight, ChevronLeft, Check, Eye } from "lucide-react";
+import { ImageUploader } from "@/components/ui/ImageUploader";
 
 const LISTING_TYPES = [
   { id: "buy_now", label: "Buy Now", desc: "Fixed price — buyer pays immediately" },
@@ -98,7 +99,7 @@ interface FormState {
   condition: string;
   city: string;
   country: string;
-  imageUrl: string;
+  uploadedImages: { key: string; url: string; file_name: string }[];
   duration: number;
   featured: boolean;
   quantity: string;
@@ -119,7 +120,7 @@ const INITIAL_FORM: FormState = {
   condition: "Good",
   city: "",
   country: "",
-  imageUrl: "",
+  uploadedImages: [],
   duration: 7,
   featured: false,
   quantity: "1",
@@ -261,7 +262,7 @@ export default function SellPage() {
     setSubmitError("");
     setIsSubmitting(true);
     try {
-      const images = form.imageUrl.trim() ? [form.imageUrl.trim()] : [];
+      const images = form.uploadedImages.map((img) => img.url);
       const isAuction = form.listingType !== "buy_now";
 
       if (isAuction) {
@@ -520,13 +521,17 @@ export default function SellPage() {
                 />
               </div>
 
-              <InputField
-                label="Image URL (optional)"
-                value={form.imageUrl}
-                onChange={setField("imageUrl") as (v: string) => void}
-                placeholder="https://example.com/image.jpg"
-                type="url"
-              />
+              <div>
+                <label className="text-sm font-medium text-gray-700 block mb-2">
+                  Photos <span className="text-gray-400 font-normal">(up to 8)</span>
+                </label>
+                <ImageUploader
+                  images={form.uploadedImages}
+                  onChange={(imgs) => setForm((f) => ({ ...f, uploadedImages: imgs }))}
+                  maxImages={8}
+                  folder="listings"
+                />
+              </div>
 
               {catFields.length > 0 && (
                 <div className="border-t pt-4">
@@ -628,13 +633,13 @@ export default function SellPage() {
                     <span className="text-xs text-gray-500">📍 {[form.city, form.country].filter(Boolean).join(", ")}</span>
                   )}
                 </div>
-                {form.imageUrl && (
-                  <img
-                    src={form.imageUrl}
-                    alt="Preview"
-                    className="mt-3 w-full max-h-48 object-cover rounded-lg"
-                    onError={(e) => { (e.target as HTMLImageElement).style.display = "none"; }}
-                  />
+                {form.uploadedImages.length > 0 && (
+                  <div className="mt-3 grid grid-cols-3 gap-1.5">
+                    {form.uploadedImages.slice(0, 3).map((img) => (
+                      <img key={img.key} src={img.url} alt={img.file_name}
+                        className="w-full h-24 object-cover rounded-lg" />
+                    ))}
+                  </div>
                 )}
               </div>
 

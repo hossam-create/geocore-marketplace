@@ -130,6 +130,19 @@ React + Vite + shadcn admin dashboard. Pages: Dashboard, Listings, Auctions, Use
 Additional local development routes:
 - `routes/kyc.ts` — KYC CRUD (stats, list, getOne, approve, reject, under-review) with 4 mock profiles
 - `routes/ai-pricing.ts` — AI pricing endpoints (predict, strategies, categories) — TypeScript port of Python engine
+- `routes/media.ts` — Image upload routes: `POST /api/v1/media/upload-url` (presigned R2 URL), `DELETE /api/v1/media/delete`, `GET /api/v1/media/config`
+- `routes/auth.ts` — Mock auth: login/register/refresh/me with 3 demo users (demo@geocore.com/demo1234, seller@geocore.com/seller123, test@test.com/test123)
+- `app.ts` — Catch-all proxy: unknown routes forward to Go backend (`geo-core-next.replit.app`)
+
+### Image Upload (Cloudflare R2)
+
+- **Component**: `artifacts/web/src/components/ui/ImageUploader.tsx`
+  - Drag-and-drop + file browser, multi-image grid (up to 8), "Main" badge on first image
+  - Presigned URL upload flow: `POST /api/v1/media/upload-url` → PUT direct to R2 → public URL stored
+  - Mock fallback: returns picsum.photos URLs when R2 env vars not set
+  - Allowed: JPEG/PNG/WebP/GIF/AVIF · Max 10MB per image
+- **SellPage integration**: `artifacts/web/src/pages/SellPage.tsx` — Step 3 uses ImageUploader; form state uses `uploadedImages[]` (key, url, file_name)
+- **Auth mock fallback**: `artifacts/web/src/store/auth.ts` — when Go backend unavailable, falls back to local mock users
 
 ### GitHub repo: `hossam-create/geocore-next` (Go backend)
 
