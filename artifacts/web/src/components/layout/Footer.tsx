@@ -70,7 +70,7 @@ const BOTTOM_LINKS = [
 
 export function Footer() {
   return (
-    <footer className="bg-[#0a1e3c] mt-16">
+    <footer className="bg-[#0071CE] mt-16">
 
       {/* Main columns */}
       <div className="max-w-7xl mx-auto px-4 py-10">
@@ -132,7 +132,7 @@ export function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-white/10 bg-[#061528]">
+      <div className="border-t border-white/20 bg-[#005aab]">
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-3">
             {BOTTOM_LINKS.map((t) => (

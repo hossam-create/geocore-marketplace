@@ -480,7 +480,7 @@ export function Header() {
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap shrink-0 h-7 px-3 text-[13px] flex items-center gap-1.5 rounded border bg-white transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-400 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+            className={`whitespace-nowrap shrink-0 h-7 px-3 text-[13px] font-bold flex items-center gap-1.5 rounded-full border bg-white transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-400 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
             Departments
             <ChevronDown size={12} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
@@ -492,7 +492,7 @@ export function Header() {
               onMouseEnter={() => openMenu(item.key)}
               onMouseLeave={scheduleClose}
               onClick={() => navigate(item.href)}
-              className={`whitespace-nowrap px-3 h-7 text-[13px] transition-colors flex items-center gap-1 rounded bg-white border ${activeMenu === item.key && item.key ? "border-[#0071CE] text-[#0071CE]" : "border-transparent text-gray-800 hover:border-gray-300 hover:text-[#0071CE]"}`}
+              className={`whitespace-nowrap px-3 h-7 text-[13px] transition-colors flex items-center gap-1 rounded-full bg-white border ${activeMenu === item.key && item.key ? "border-[#0071CE] text-[#0071CE]" : "border-transparent text-gray-800 hover:border-gray-300 hover:text-[#0071CE]"}`}
             >
               {item.label}
             </button>
@@ -502,7 +502,7 @@ export function Header() {
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap ml-auto shrink-0 h-7 px-3 text-[13px] flex items-center gap-1 rounded border bg-white transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-400 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+            className={`whitespace-nowrap ml-auto shrink-0 h-7 px-3 text-[13px] flex items-center gap-1 rounded-full border bg-white transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-400 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
             More
             <ChevronDown size={12} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
