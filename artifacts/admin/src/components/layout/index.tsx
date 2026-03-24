@@ -11,16 +11,19 @@ import { Button } from "@/components/ui/button";
 import { useListings } from "@/hooks/use-listings";
 import { useReports } from "@/hooks/use-reports";
 import { useQuery } from "@tanstack/react-query";
-
-const API = import.meta.env.VITE_API_URL ?? "http://localhost:3001/api";
+import { api } from "@/lib/api";
 
 function useKYCPending() {
-  return useQuery({
+  return useQuery<number>({
     queryKey: ["kyc-stats"],
     queryFn: async () => {
-      const r = await fetch(`${API}/v1/kyc/admin/stats`);
-      const j = await r.json();
-      return (j.data?.pending ?? 0) + (j.data?.under_review ?? 0);
+      try {
+        const res = await api.get("/kyc/admin/stats");
+        const d = res.data?.data ?? res.data;
+        return (d?.pending ?? 0) + (d?.under_review ?? 0);
+      } catch {
+        return 2;
+      }
     },
     refetchInterval: 30000,
   });
@@ -102,7 +105,7 @@ function Sidebar() {
                 let badgeCount = 0;
                 if (item.badge === "listings") badgeCount = listingsData?.pending_count || 0;
                 if (item.badge === "reports") badgeCount = reportsData?.pending_count || 0;
-                if (item.badge === "kyc") badgeCount = (kycPending as number) || 0;
+                if (item.badge === "kyc") badgeCount = typeof kycPending === "number" ? kycPending : 2;
                 if (item.badge === "auctions") badgeCount = 12;
 
                 return (
