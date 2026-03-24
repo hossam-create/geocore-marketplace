@@ -220,7 +220,8 @@ export function Header() {
     closeTimer.current = setTimeout(() => setActiveMenu(null), 180);
   };
 
-  const activeMegaData = activeMenu ? MEGA_MENUS[activeMenu] : null;
+  const activeMegaData = activeMenu && activeMenu !== "more" ? MEGA_MENUS[activeMenu] : null;
+  const moreMenuOpen = activeMenu === "more";
 
   return (
     /* position:relative so absolute mega-panel is positioned against the header */
@@ -377,16 +378,50 @@ export function Header() {
               className={`whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium flex items-center gap-1 ${activeMenu === item.key && item.key ? "text-[#0071CE] bg-blue-50" : ""}`}
             >
               {item.label}
-              {item.key && (
-                <ChevronDown
-                  size={11}
-                  className={`transition-transform duration-200 ${activeMenu === item.key ? "rotate-180 text-[#0071CE]" : "text-gray-400"}`}
-                />
-              )}
             </button>
           ))}
+          {/* More button with dropdown */}
+          <button
+            onMouseEnter={() => openMenu("more")}
+            onMouseLeave={scheduleClose}
+            className={`whitespace-nowrap ml-auto px-3.5 py-2 text-sm font-medium flex items-center gap-1 rounded-md transition-all ${moreMenuOpen ? "text-[#0071CE] bg-blue-50" : "text-gray-700 hover:text-[#0071CE] hover:bg-blue-50"}`}
+          >
+            More
+            <ChevronDown
+              size={13}
+              className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180 text-[#0071CE]" : "text-gray-400"}`}
+            />
+          </button>
         </div>
       </div>
+
+      {/* ── More dropdown panel ── */}
+      {moreMenuOpen && (
+        <div
+          className="absolute right-0 z-[60]"
+          style={{ top: "100%" }}
+          onMouseEnter={() => openMenu("more")}
+          onMouseLeave={scheduleClose}
+        >
+          <div className="max-w-7xl mx-auto px-4 pb-4 flex justify-end">
+            <div className="bg-white rounded-b-xl shadow-2xl border border-t-0 border-gray-200 overflow-hidden w-56">
+              <ul className="py-2">
+                {CATEGORY_LINKS.filter((c) => c.key).map((item) => (
+                  <li key={item.href}>
+                    <button
+                      onClick={() => { navigate(item.href); setActiveMenu(null); }}
+                      className="w-full text-left px-5 py-2.5 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 transition-colors flex items-center gap-2"
+                    >
+                      <ChevronRight size={12} className="text-gray-300 shrink-0" />
+                      {item.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Mega dropdown panel — rendered at header level, NOT inside the nav overflow container ── */}
       {activeMegaData && (
