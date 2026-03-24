@@ -125,7 +125,7 @@ function Sidebar() {
             <p className="text-sidebar-foreground text-xs truncate">Administrator</p>
           </div>
           <button 
-            onClick={() => logout.mutate()} 
+            onClick={() => logout()} 
             className="text-sidebar-foreground hover:text-sidebar-primary-foreground transition-colors shrink-0"
             title="Log out"
           >
