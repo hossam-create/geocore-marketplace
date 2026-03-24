@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Heart, MessageCircle, User, Search, LogOut, Wallet, Store } from "lucide-react";
+import { Heart, MessageCircle, User, Search, LogOut, Wallet, Store, LayoutDashboard } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { formatPrice } from "@/lib/utils";
 
@@ -72,6 +72,10 @@ export function Header() {
                     {user?.name?.[0]?.toUpperCase() || <User size={14} />}
                   </div>
                   <span>{user?.name?.split(" ")[0]}</span>
+                </Link>
+                <Link href="/dashboard" className="hidden lg:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+                  <LayoutDashboard size={20} />
+                  <span>Dashboard</span>
                 </Link>
                 <Link href="/my-store" className="hidden lg:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
                   <Store size={20} />

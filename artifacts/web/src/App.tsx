@@ -17,6 +17,7 @@ import MyStorefrontPage from "@/pages/MyStorefrontPage";
 import StoreListPage from "@/pages/StoreListPage";
 import StorefrontPage from "@/pages/StorefrontPage";
 import ProfilePage from "@/pages/ProfilePage";
+import DashboardPage from "@/pages/DashboardPage";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -66,6 +67,7 @@ function AppRoutes() {
           <Route path="/stores" component={StoreListPage} />
           <Route path="/stores/:slug" component={StorefrontPage} />
           <Route path="/sellers/:id" component={SellerPage} />
+          <Route path="/dashboard" component={DashboardPage} />
           <Route component={NotFound} />
         </Switch>
       </main>

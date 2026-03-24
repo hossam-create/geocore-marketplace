@@ -14,7 +14,8 @@ export default function ProfilePage() {
   }
 
   const MENU_ITEMS = [
-    { icon: <Package size={18} />, label: "My Listings", desc: "Manage your active listings", href: "/my-listings" },
+    { icon: <Settings size={18} />, label: "My Dashboard", desc: "Overview of your store, listings & orders", href: "/dashboard" },
+    { icon: <Package size={18} />, label: "My Listings", desc: "Manage your active listings", href: "/dashboard" },
     { icon: <Gavel size={18} />, label: "My Bids", desc: "Track auctions you're bidding on", href: "/my-bids" },
     { icon: <Heart size={18} />, label: "Saved Items", desc: "Listings you've favorited", href: "/favorites" },
     { icon: <Store size={18} />, label: "My Storefront", desc: "Manage your seller page", href: "/my-store" },
