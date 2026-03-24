@@ -1,31 +1,43 @@
 import { Link } from "wouter";
 
 const CATEGORIES = [
-  { emoji: "🚗", label: "Vehicles", slug: "vehicles" },
-  { emoji: "🏠", label: "Real Estate", slug: "real-estate" },
-  { emoji: "📱", label: "Electronics", slug: "electronics" },
-  { emoji: "👕", label: "Fashion", slug: "clothing" },
-  { emoji: "🛋️", label: "Furniture", slug: "furniture" },
-  { emoji: "💎", label: "Jewelry", slug: "jewelry" },
-  { emoji: "🔧", label: "Tools", slug: "tools" },
-  { emoji: "🎮", label: "Gaming", slug: "gaming" },
-  { emoji: "📚", label: "Books", slug: "books" },
-  { emoji: "🏋️", label: "Sports", slug: "sports" },
+  { seed: "laptop-tech-gcc", label: "Laptops", slug: "electronics" },
+  { seed: "smartphone-parts", label: "Smartphones", slug: "electronics" },
+  { seed: "gaming-console-ps5", label: "Gaming", slug: "gaming" },
+  { seed: "car-vehicle-uae", label: "Vehicles", slug: "vehicles" },
+  { seed: "apartment-dubai-jbr", label: "Real Estate", slug: "real-estate" },
+  { seed: "fashion-dress-uae", label: "Fashion", slug: "clothing" },
+  { seed: "gold-jewelry-ring", label: "Jewelry", slug: "jewelry" },
+  { seed: "sofa-furniture-wood", label: "Furniture", slug: "furniture" },
+  { seed: "sports-football-gym", label: "Sports", slug: "sports" },
+  { seed: "book-arabic-reading", label: "Books", slug: "books" },
 ];
 
 export function CategorySection() {
   return (
     <section>
-      <h2 className="text-2xl font-bold text-gray-900 mb-5">Shop by Category</h2>
-      <div className="grid grid-cols-5 md:grid-cols-10 gap-3">
+      <h2 className="text-2xl font-bold text-gray-900 mb-6">Shop by Category</h2>
+      <div className="grid grid-cols-5 md:grid-cols-10 gap-4">
         {CATEGORIES.map((cat) => (
           <Link
-            key={cat.slug}
+            key={cat.slug + cat.seed}
             href={`/listings?category=${cat.slug}`}
-            className="flex flex-col items-center gap-2 p-3 bg-white rounded-xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group cursor-pointer"
+            className="flex flex-col items-center gap-3 group cursor-pointer"
           >
-            <span className="text-3xl group-hover:scale-110 transition-transform">{cat.emoji}</span>
-            <span className="text-xs text-gray-600 font-medium text-center leading-tight">{cat.label}</span>
+            <div
+              className="bg-gray-100 overflow-hidden group-hover:ring-2 group-hover:ring-[#0071CE] group-hover:ring-offset-2 transition-all duration-200 shadow-sm"
+              style={{ borderRadius: "50%", aspectRatio: "1 / 1", width: "100%" }}
+            >
+              <img
+                src={`https://picsum.photos/seed/${cat.seed}/160/160`}
+                alt={cat.label}
+                className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
+                style={{ borderRadius: "50%" }}
+              />
+            </div>
+            <span className="text-xs text-gray-700 font-semibold text-center leading-tight group-hover:text-[#0071CE] transition-colors">
+              {cat.label}
+            </span>
           </Link>
         ))}
       </div>
