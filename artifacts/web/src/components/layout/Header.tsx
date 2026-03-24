@@ -188,7 +188,7 @@ const CATEGORY_LINKS = [
   { label: "Furniture", href: "/listings?category=furniture", key: "furniture" },
   { label: "Sports", href: "/listings?category=sports", key: "sports" },
   { label: "Gaming", href: "/listings?category=gaming", key: "gaming" },
-  { label: "🏷️ Brand Outlet", href: "/stores", key: null },
+  { label: "🏷️ Brand Outlet", href: "/brand-outlet", key: null },
 ];
 
 const ALL_CATS = [
@@ -248,7 +248,7 @@ export function Header() {
             )}
             <span className="text-white/30">|</span>
             <Link href="/auctions" className="hover:text-white transition-colors">Daily Deals</Link>
-            <Link href="/stores" className="hover:text-white transition-colors">Brand Outlet</Link>
+            <Link href="/brand-outlet" className="hover:text-white transition-colors">Brand Outlet</Link>
             <Link href="#" className="hover:text-white transition-colors">Help & Contact</Link>
           </div>
           <div className="flex items-center gap-4">

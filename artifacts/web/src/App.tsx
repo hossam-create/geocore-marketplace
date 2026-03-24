@@ -15,6 +15,7 @@ import SellPage from "@/pages/SellPage";
 import WalletPage from "@/pages/WalletPage";
 import MyStorefrontPage from "@/pages/MyStorefrontPage";
 import StoreListPage from "@/pages/StoreListPage";
+import BrandOutletPage from "@/pages/BrandOutletPage";
 import StorefrontPage from "@/pages/StorefrontPage";
 import ProfilePage from "@/pages/ProfilePage";
 import DashboardPage from "@/pages/DashboardPage";
@@ -67,6 +68,7 @@ function AppRoutes() {
           <Route path="/wallet" component={WalletPage} />
           <Route path="/my-store" component={MyStorefrontPage} />
           <Route path="/stores" component={StoreListPage} />
+          <Route path="/brand-outlet" component={BrandOutletPage} />
           <Route path="/stores/:slug" component={StorefrontPage} />
           <Route path="/sellers/:id" component={SellerPage} />
           <Route path="/dashboard" component={DashboardPage} />
