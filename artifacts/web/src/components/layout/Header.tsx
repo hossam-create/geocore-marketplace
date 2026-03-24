@@ -202,6 +202,8 @@ export function Header() {
   const [catOpen, setCatOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState<string | null>(null);
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [watchlistOpen, setWatchlistOpen] = useState(false);
+  const watchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, navigate] = useLocation();
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -252,12 +254,64 @@ export function Header() {
               <MapPin size={10} /> Ship to: UAE
             </span>
             <span className="text-white/30">|</span>
-            <Link href="/favorites" className="flex items-center text-white/80 hover:text-[#FFC220] transition-colors">
-              <Bell size={13} />
-            </Link>
-            <Link href="/favorites" className="text-white/80 hover:text-[#FFC220] transition-colors font-semibold tracking-wide">
-              WATCH LIST
-            </Link>
+            {/* ── Watchlist dropdown ── */}
+            <div
+              className="relative"
+              onMouseEnter={() => { if (watchTimer.current) clearTimeout(watchTimer.current); setWatchlistOpen(true); }}
+              onMouseLeave={() => { watchTimer.current = setTimeout(() => setWatchlistOpen(false), 200); }}
+            >
+              <button className="flex items-center gap-1 text-white/80 hover:text-[#FFC220] transition-colors">
+                <Bell size={13} />
+                <span className="font-semibold">Watchlist</span>
+                <ChevronDown size={11} className={`transition-transform duration-200 ${watchlistOpen ? "rotate-180" : ""}`} />
+              </button>
+
+              {watchlistOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-2xl border border-gray-100 z-[80] text-gray-800">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                    <span className="font-bold text-sm text-gray-900">Watchlist</span>
+                    <Link href="/favorites" className="text-[#0071CE] text-xs font-semibold hover:underline">Go to Watchlist</Link>
+                  </div>
+
+                  {isAuthenticated ? (
+                    <div>
+                      <p className="text-xs text-gray-500 px-4 pt-3 pb-1 font-medium uppercase tracking-wide">Recently watched</p>
+                      {[
+                        { title: "iPhone 15 Pro Max 256GB Natural Titanium", price: "AED 4,299", ends: "Ends in 2h 14m", img: "https://images.unsplash.com/photo-1695048133142-1a20484429be?w=60&h=60&fit=crop" },
+                        { title: "Nike Air Max 270 – Size 42 EU", price: "AED 380", ends: "Ends in 5h 40m", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=60&h=60&fit=crop" },
+                        { title: "Samsung 55\" QLED Smart TV 4K", price: "AED 2,199", ends: "Ends in 1d 3h", img: "https://images.unsplash.com/photo-1593784991095-a205069470b6?w=60&h=60&fit=crop" },
+                      ].map((item, i) => (
+                        <Link key={i} href="/favorites" className="flex items-center gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors group">
+                          <img src={item.img} alt="" className="w-12 h-12 rounded object-cover shrink-0" />
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs font-medium text-gray-800 line-clamp-2 group-hover:text-[#0071CE]">{item.title}</p>
+                            <p className="text-[11px] text-orange-500 font-semibold mt-0.5">{item.ends}</p>
+                            <p className="text-xs font-bold text-gray-900">{item.price}</p>
+                          </div>
+                        </Link>
+                      ))}
+                      <div className="px-4 py-3 border-t border-gray-100">
+                        <Link href="/favorites" className="block w-full text-center text-sm font-semibold text-[#0071CE] hover:underline">
+                          See all watched items →
+                        </Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="px-4 py-5 text-center">
+                      <div className="w-12 h-12 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-3">
+                        <Bell size={22} className="text-[#0071CE]" />
+                      </div>
+                      <p className="font-bold text-sm text-gray-900 mb-1">Don't miss out!</p>
+                      <p className="text-xs text-gray-500 mb-4 leading-relaxed">Sign in to see items you've been watching for deals, price drops, and ending soon alerts.</p>
+                      <div className="flex gap-2">
+                        <Link href="/login" className="flex-1 bg-[#0071CE] text-white text-sm font-semibold py-2 rounded-full text-center hover:bg-[#0058a3] transition-colors">Sign in</Link>
+                        <Link href="/register" className="flex-1 border border-[#0071CE] text-[#0071CE] text-sm font-semibold py-2 rounded-full text-center hover:bg-blue-50 transition-colors">Register</Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
             <Link href="/cart" className="flex items-center text-white/80 hover:text-[#FFC220] transition-colors">
               <ShoppingCart size={13} />
             </Link>
