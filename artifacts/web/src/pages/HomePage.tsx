@@ -6,9 +6,9 @@ import { Recommendations } from "@/components/home/Recommendations";
 
 export default function HomePage() {
   return (
-    <div>
+    <div className="bg-[#f2f8fd] min-h-screen">
       <HeroBanner />
-      <div className="max-w-7xl mx-auto px-4 py-10 space-y-12">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-12">
         <CategorySection />
         <Recommendations />
         <LiveAuctions />

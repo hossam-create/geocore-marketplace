@@ -1,17 +1,16 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import {
-  Heart, MessageCircle, User, Search, LogOut,
-  Wallet, Store, LayoutDashboard, ChevronDown,
-  Bell, ShoppingCart, Camera,
+  Search, User, LogOut, Wallet, Store, LayoutDashboard,
+  ChevronDown, ShoppingCart, Menu, MapPin, Camera,
+  Heart, MessageCircle,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { formatPrice } from "@/lib/utils";
 
 const CATEGORY_LINKS = [
   { label: "All Listings", href: "/listings" },
-  { label: "⚡ Live Auctions", href: "/auctions" },
-  { label: "Saved", href: "/favorites" },
+  { label: "⚡ Auctions", href: "/auctions" },
   { label: "Electronics", href: "/listings?category=electronics" },
   { label: "Vehicles", href: "/listings?category=vehicles" },
   { label: "Fashion", href: "/listings?category=clothing" },
@@ -19,7 +18,8 @@ const CATEGORY_LINKS = [
   { label: "Jewelry", href: "/listings?category=jewelry" },
   { label: "Furniture", href: "/listings?category=furniture" },
   { label: "Sports", href: "/listings?category=sports" },
-  { label: "Stores", href: "/stores" },
+  { label: "Gaming", href: "/listings?category=gaming" },
+  { label: "🏪 Stores", href: "/stores" },
 ];
 
 const ALL_CATS = [
@@ -41,32 +41,34 @@ export function Header() {
   };
 
   return (
-    <header className="bg-white sticky top-0 z-50 shadow-sm border-b border-gray-200">
+    <header className="bg-[#0071CE] sticky top-0 z-50 shadow-md">
 
       {/* ── Top utility bar ── */}
-      <div className="border-b border-gray-100">
-        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-8 text-xs text-gray-600">
+      <div className="bg-[#004F9A] text-white/80 text-xs">
+        <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-7">
           <div className="flex items-center gap-4">
             {isAuthenticated ? (
-              <span>Hi, <span className="text-[#0071CE] font-semibold">{user?.name?.split(" ")[0]}</span>!</span>
+              <span className="text-white/90">
+                Welcome, <span className="text-[#FFC220] font-semibold">{user?.name?.split(" ")[0]}</span>!
+              </span>
             ) : (
               <span>
-                Hi!{" "}
-                <Link href="/login" className="text-[#0071CE] hover:underline font-semibold">Sign in</Link>
+                <Link href="/login" className="text-[#FFC220] hover:underline font-semibold">Sign in</Link>
                 {" "}or{" "}
-                <Link href="/register" className="text-[#0071CE] hover:underline font-semibold">register</Link>
+                <Link href="/register" className="hover:text-white transition-colors">Create account</Link>
               </span>
             )}
-            <span className="text-gray-300">|</span>
-            <Link href="/auctions" className="hover:text-[#0071CE] hover:underline transition-colors">Daily Deals</Link>
-            <Link href="/stores" className="hover:text-[#0071CE] hover:underline transition-colors">Stores</Link>
-            <Link href="#" className="hover:text-[#0071CE] hover:underline transition-colors">Help & Contact</Link>
+            <span className="text-white/30">|</span>
+            <Link href="/auctions" className="hover:text-white transition-colors">Daily Deals</Link>
+            <Link href="/stores" className="hover:text-white transition-colors">Stores</Link>
+            <Link href="#" className="hover:text-white transition-colors">Help & Contact</Link>
           </div>
           <div className="flex items-center gap-4">
-            <span className="hover:text-[#0071CE] cursor-pointer transition-colors">Ship to: 🇦🇪 UAE</span>
-            <Link href="/sell" className="hover:text-[#0071CE] hover:underline transition-colors">Sell</Link>
+            <span className="flex items-center gap-1">
+              <MapPin size={10} /> Ship to: UAE
+            </span>
             {isAuthenticated && (
-              <Link href="/wallet" className="hover:text-[#0071CE] hover:underline transition-colors font-semibold text-[#0071CE]">
+              <Link href="/wallet" className="text-[#FFC220] font-bold">
                 {formatPrice(user?.balance ?? 0, "AED")}
               </Link>
             )}
@@ -74,47 +76,42 @@ export function Header() {
         </div>
       </div>
 
-      {/* ── Main header row ── */}
-      <div className="max-w-7xl mx-auto px-4 py-2.5 flex items-center gap-4">
+      {/* ── Main header ── */}
+      <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-4">
 
-        {/* Logo */}
-        <Link href="/" className="shrink-0 mr-1">
-          <div className="flex items-baseline font-black text-3xl tracking-tight select-none leading-none">
-            <span className="text-[#e53238]">G</span>
-            <span className="text-[#0064d2]">e</span>
-            <span className="text-[#f5af02]">o</span>
-            <span className="text-[#86b817]">C</span>
-            <span className="text-[#e53238]">o</span>
-            <span className="text-[#0064d2]">r</span>
-            <span className="text-[#f5af02]">e</span>
-          </div>
-        </Link>
-
-        {/* Shop by category */}
-        <button className="hidden md:flex items-center gap-1 text-sm text-gray-700 hover:text-[#0071CE] whitespace-nowrap shrink-0 font-medium transition-colors">
-          Shop by category <ChevronDown size={14} />
-        </button>
+        {/* Hamburger + Logo */}
+        <div className="flex items-center gap-3 shrink-0">
+          <button className="hidden md:flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium transition-colors">
+            <Menu size={18} /> <span className="hidden lg:inline">Departments</span> <ChevronDown size={12} />
+          </button>
+          <Link href="/" className="shrink-0">
+            <span className="text-white font-black text-2xl tracking-tight">
+              Geo<span className="text-[#FFC220]">Core</span>
+            </span>
+          </Link>
+        </div>
 
         {/* Search bar */}
         <form onSubmit={handleSearch} className="flex-1 flex max-w-3xl">
-          <div className="flex flex-1 border-2 border-[#0071CE] rounded-full overflow-hidden focus-within:border-[#0071CE]">
+          <div className="flex flex-1 bg-white rounded-full overflow-hidden shadow-inner">
             {/* Category dropdown */}
             <div className="relative shrink-0 hidden sm:block">
               <button
                 type="button"
                 onClick={() => setCatOpen(!catOpen)}
-                className="flex items-center gap-1 px-3 h-full border-r border-gray-200 text-xs text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap"
+                className="flex items-center gap-1 px-3 h-full border-r border-gray-200 text-xs text-gray-600 hover:bg-gray-50 transition-colors whitespace-nowrap rounded-l-full"
               >
-                {selectedCat} <ChevronDown size={12} />
+                {selectedCat === "All Categories" ? "All" : selectedCat.slice(0, 10)}
+                <ChevronDown size={11} />
               </button>
               {catOpen && (
-                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-lg shadow-xl z-50 w-48 py-1">
+                <div className="absolute top-full left-0 mt-1 bg-white border border-gray-200 rounded-xl shadow-xl z-50 w-52 py-1.5 overflow-hidden">
                   {ALL_CATS.map((c) => (
                     <button
                       key={c}
                       type="button"
                       onClick={() => { setSelectedCat(c); setCatOpen(false); }}
-                      className={`w-full text-left px-4 py-2 text-sm hover:bg-blue-50 hover:text-[#0071CE] transition-colors ${selectedCat === c ? "text-[#0071CE] font-semibold" : "text-gray-700"}`}
+                      className={`w-full text-left px-4 py-2 text-sm hover:bg-blue-50 hover:text-[#0071CE] transition-colors ${selectedCat === c ? "text-[#0071CE] font-semibold bg-blue-50" : "text-gray-700"}`}
                     >
                       {c}
                     </button>
@@ -122,88 +119,91 @@ export function Header() {
                 </div>
               )}
             </div>
+
             {/* Text input */}
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for anything"
-              className="flex-1 px-4 py-2.5 text-sm text-gray-800 outline-none bg-white placeholder-gray-400"
+              placeholder="Search GeoCore…"
+              className="flex-1 px-4 py-2.5 text-sm text-gray-800 outline-none placeholder-gray-400 bg-transparent"
             />
-            {/* Camera icon */}
             <button type="button" className="hidden sm:flex items-center px-3 text-gray-400 hover:text-[#0071CE] transition-colors">
-              <Camera size={18} />
+              <Camera size={17} />
             </button>
           </div>
           <button
             type="submit"
-            className="bg-[#0071CE] hover:bg-[#005ea8] text-white px-6 py-2.5 rounded-full ml-2 font-bold text-sm transition-colors shrink-0"
+            className="bg-[#FFC220] hover:bg-yellow-400 text-gray-900 px-6 py-2.5 rounded-full ml-2 font-bold text-sm transition-colors shrink-0 flex items-center gap-1.5"
           >
-            Search
+            <Search size={15} /> Search
           </button>
         </form>
 
         {/* Right icons */}
-        <div className="flex items-center gap-3 shrink-0 ml-1">
+        <div className="flex items-center gap-2 shrink-0 text-white">
           {isAuthenticated ? (
             <>
-              <Link href="/profile" className="flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
-                <div className="w-7 h-7 rounded-full bg-[#0071CE] text-white font-bold text-xs flex items-center justify-center">
-                  {user?.name?.[0]?.toUpperCase() || <User size={14} />}
+              <Link href="/profile" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+                <div className="w-7 h-7 rounded-full bg-[#FFC220] text-gray-900 font-bold text-xs flex items-center justify-center">
+                  {user?.name?.[0]?.toUpperCase() || <User size={13} />}
                 </div>
-                <span className="hidden md:block">My eBay</span>
+                <span className="hidden lg:block">{user?.name?.split(" ")[0]}</span>
               </Link>
-              <Link href="/dashboard" className="hidden md:flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
+              <Link href="/dashboard" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
                 <LayoutDashboard size={22} />
-                <span>Dashboard</span>
+                <span className="hidden lg:block">Dashboard</span>
               </Link>
-              <Link href="/my-store" className="hidden md:flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
+              <Link href="/my-store" className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
                 <Store size={22} />
-                <span>Store</span>
+                <span className="hidden lg:block">Store</span>
               </Link>
-              <button onClick={logout} className="hidden md:flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
+              <button onClick={logout} className="hidden md:flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
                 <LogOut size={22} />
-                <span>Sign Out</span>
+                <span className="hidden lg:block">Sign Out</span>
               </button>
             </>
           ) : (
-            <Link href="/login" className="flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
+            <Link href="/login" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
               <User size={22} />
               <span className="hidden md:block">Sign In</span>
             </Link>
           )}
-          <Link href="/favorites" className="flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
-            <Bell size={22} />
-            <span className="hidden md:block">Watchlist</span>
+          <Link href="/favorites" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
+            <Heart size={22} />
+            <span className="hidden lg:block">Saved</span>
           </Link>
-          <Link href="/messages" className="flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
+          <Link href="/messages" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
             <MessageCircle size={22} />
-            <span className="hidden md:block">Messages</span>
+            <span className="hidden lg:block">Messages</span>
           </Link>
-          <Link href="/cart" className="flex flex-col items-center text-xs text-gray-600 hover:text-[#0071CE] transition-colors gap-0.5">
+          <Link href="/sell" className="flex flex-col items-center text-xs hover:text-[#FFC220] transition-colors gap-0.5">
             <ShoppingCart size={22} />
-            <span className="hidden md:block">Cart</span>
+            <span className="hidden lg:block">Sell</span>
           </Link>
-          <Link href="/sell" className="hidden md:flex items-center gap-1 text-sm font-semibold text-gray-700 hover:text-[#0071CE] transition-colors whitespace-nowrap">
-            Sell
+          <Link
+            href="/sell"
+            className="hidden sm:flex items-center gap-1 bg-[#FFC220] hover:bg-yellow-400 text-gray-900 text-xs font-bold px-3.5 py-2 rounded-full transition-colors"
+          >
+            + Post Listing
           </Link>
         </div>
       </div>
 
-      {/* ── Bottom category nav ── */}
-      <nav className="border-t border-gray-100 bg-white">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1 overflow-x-auto scrollbar-none py-1">
+      {/* ── Category nav bar (white) ── */}
+      <div className="bg-white border-b border-gray-100 shadow-sm">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-0.5 overflow-x-auto scrollbar-none py-0.5">
           {CATEGORY_LINKS.map((item) => (
             <Link
               key={item.href}
               href={item.href}
-              className="whitespace-nowrap px-3 py-1.5 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-full transition-all font-medium"
+              className="whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium"
             >
               {item.label}
             </Link>
           ))}
         </div>
-      </nav>
+      </div>
     </header>
   );
 }
