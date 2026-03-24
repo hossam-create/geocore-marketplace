@@ -144,6 +144,19 @@ Additional local development routes:
 - **SellPage integration**: `artifacts/web/src/pages/SellPage.tsx` — Step 3 uses ImageUploader; form state uses `uploadedImages[]` (key, url, file_name)
 - **Auth mock fallback**: `artifacts/web/src/store/auth.ts` — when Go backend unavailable, falls back to local mock users
 
+### AI Search (SearchPage)
+
+- **File**: `artifacts/web/src/pages/SearchPage.tsx`
+- **Approach**: Client-side mock data (12 GCC listings) + 600ms AI simulation delay
+- **API (local api-server)**: POST `/api/v1/ai/search`, GET `/api/v1/ai/search/suggest`, GET `/api/v1/ai/search/trending`
+  - Real OpenAI query understanding (gpt-4o-mini) + keyword extraction + intent parsing
+  - Route: `artifacts/api-server/src/routes/ai-search.ts`
+- **Go backend**: `backend/internal/search/handler.go` — pgvector cosine similarity + OpenAI embeddings + text fallback
+  - Migration: `backend/migrations/20260324_001_pgvector_search.sql`
+- **Vite proxy**: `/${basePath}/__api` → `http://localhost:8080/api/v1` (dev only)
+- **Features**: Autocomplete suggestions, AI intent card with category/location tags, "Best Match" badge, filters panel (Category/Price/Location), trending searches, Arabic + English support
+- **Route**: `/search?q=<query>` (accessible from Header search bar with Sparkles AI badge)
+
 ### GitHub repo: `hossam-create/geocore-next` (Go backend)
 
 Production Go backend with all 8 phases + new integrations:
@@ -153,6 +166,11 @@ Production Go backend with all 8 phases + new integrations:
   - Endpoints: POST /predict, GET /strategies, GET /categories, GET /health
   - Statistical model: urgency score + competition pressure + category multipliers
   - GCC currency rounding (AED/SAR/KWD/QAR/BHD/OMR)
+- `backend/internal/search/handler.go` — Semantic search with pgvector + OpenAI text-embedding-3-small + text fallback
+- `backend/migrations/20260324_001_pgvector_search.sql` — pgvector extension + listing_embeddings + search_queries tables
+- Kubernetes: `k8s/` — Full production deployment (Deployments, Services, HPA, Ingress, PodDisruptionBudget, NetworkPolicy, RBAC, Sealed Secrets)
+  - Domains: geocore.app / api.geocore.app / admin.geocore.app
+  - Images: ghcr.io/hossam-create/geocore-{api,frontend,admin}:latest
 
 ### `scripts` (`@workspace/scripts`)
 

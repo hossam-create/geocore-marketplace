@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link, useLocation } from "wouter";
-import { Heart, MessageCircle, User, Search, LogOut, Wallet, Store, LayoutDashboard } from "lucide-react";
+import { Heart, MessageCircle, User, Search, LogOut, Wallet, Store, LayoutDashboard, Sparkles } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { formatPrice } from "@/lib/utils";
 
@@ -22,7 +22,7 @@ export function Header() {
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (query.trim()) navigate(`/listings?q=${encodeURIComponent(query.trim())}`);
+    if (query.trim()) navigate(`/search?q=${encodeURIComponent(query.trim())}`);
   };
 
   return (
@@ -33,17 +33,23 @@ export function Header() {
             GeoCore
           </Link>
 
-          <form onSubmit={handleSearch} className="flex-1 flex max-w-2xl">
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search for anything..."
-              className="flex-1 px-4 py-2.5 text-gray-800 text-sm rounded-l-lg outline-none focus:ring-2 focus:ring-yellow-400"
-            />
+          <form onSubmit={handleSearch} className="flex-1 flex max-w-2xl relative">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" size={15} />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search in Arabic or English…"
+                className="w-full pl-9 pr-24 py-2.5 text-gray-800 text-sm rounded-l-lg outline-none focus:ring-2 focus:ring-yellow-400"
+              />
+              <span className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-1 text-[10px] font-semibold text-[#0071CE] bg-blue-50 px-1.5 py-0.5 rounded-full pointer-events-none">
+                <Sparkles size={9} /> AI
+              </span>
+            </div>
             <button
               type="submit"
-              className="bg-[#FFC220] text-gray-900 px-5 py-2.5 rounded-r-lg font-bold text-sm hover:bg-yellow-400 transition-colors flex items-center gap-1"
+              className="bg-[#FFC220] text-gray-900 px-5 py-2.5 rounded-r-lg font-bold text-sm hover:bg-yellow-400 transition-colors flex items-center gap-1 shrink-0"
             >
               <Search size={14} /> Search
             </button>

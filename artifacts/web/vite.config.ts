@@ -66,6 +66,15 @@ export default defineConfig({
       strict: true,
       deny: ["**/.*"],
     },
+    proxy: {
+      // Proxy AI search routes to the local api-server
+      // basePath e.g. "/web" → full path "/web/__api" forwarded to :8080/api/v1
+      [`${basePath}/__api`]: {
+        target: "http://localhost:8080",
+        rewrite: (p) => p.replace(new RegExp(`^${basePath}/__api`), "/api/v1"),
+        changeOrigin: true,
+      },
+    },
   },
   preview: {
     port,
