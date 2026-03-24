@@ -204,6 +204,8 @@ export function Header() {
   const closeTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [watchlistOpen, setWatchlistOpen] = useState(false);
   const watchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const notifTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, navigate] = useLocation();
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -254,14 +256,68 @@ export function Header() {
               <MapPin size={10} /> Ship to: UAE
             </span>
             <span className="text-white/30">|</span>
+            {/* ── Notifications bell ── */}
+            <div
+              className="relative"
+              onMouseEnter={() => { if (notifTimer.current) clearTimeout(notifTimer.current); setNotifOpen(true); }}
+              onMouseLeave={() => { notifTimer.current = setTimeout(() => setNotifOpen(false), 200); }}
+            >
+              <button className="relative flex items-center text-white/80 hover:text-[#FFC220] transition-colors">
+                <Bell size={14} />
+                {isAuthenticated && (
+                  <span className="absolute -top-1 -right-1.5 w-3.5 h-3.5 bg-red-500 rounded-full text-[9px] text-white font-bold flex items-center justify-center">3</span>
+                )}
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 top-full mt-2 w-80 bg-white rounded-lg shadow-2xl border border-gray-100 z-[80] text-gray-800">
+                  <div className="px-4 py-3 border-b border-gray-100 flex items-center justify-between">
+                    <span className="font-bold text-sm text-gray-900">Notifications</span>
+                    {isAuthenticated && <button className="text-[#0071CE] text-xs font-semibold hover:underline">Mark all read</button>}
+                  </div>
+                  {isAuthenticated ? (
+                    <div>
+                      {[
+                        { icon: "🏷️", text: "Your bid on iPhone 15 Pro was outbid", time: "2 min ago", unread: true },
+                        { icon: "✅", text: "Order #GC-4821 has been shipped", time: "1 hour ago", unread: true },
+                        { icon: "💬", text: "New message from seller Ahmed K.", time: "3 hours ago", unread: true },
+                        { icon: "⏰", text: "Auction ending in 30 min: MacBook Pro M3", time: "4 hours ago", unread: false },
+                      ].map((n, i) => (
+                        <div key={i} className={`flex items-start gap-3 px-4 py-2.5 hover:bg-blue-50 transition-colors cursor-pointer ${n.unread ? "bg-blue-50/50" : ""}`}>
+                          <span className="text-base mt-0.5 shrink-0">{n.icon}</span>
+                          <div className="flex-1 min-w-0">
+                            <p className="text-xs text-gray-800 leading-snug">{n.text}</p>
+                            <p className="text-[10px] text-gray-400 mt-0.5">{n.time}</p>
+                          </div>
+                          {n.unread && <span className="w-2 h-2 bg-[#0071CE] rounded-full mt-1.5 shrink-0" />}
+                        </div>
+                      ))}
+                      <div className="px-4 py-3 border-t border-gray-100 text-center">
+                        <Link href="/notifications" className="text-sm font-semibold text-[#0071CE] hover:underline">See all notifications →</Link>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="px-4 py-5 text-center">
+                      <Bell size={28} className="text-[#0071CE] mx-auto mb-2" />
+                      <p className="font-bold text-sm text-gray-900 mb-1">Stay in the loop</p>
+                      <p className="text-xs text-gray-500 mb-4">Sign in to get alerts for bids, messages, and deals.</p>
+                      <div className="flex gap-2">
+                        <Link href="/login" className="flex-1 bg-[#0071CE] text-white text-sm font-semibold py-2 rounded-full text-center hover:bg-[#0058a3] transition-colors">Sign in</Link>
+                        <Link href="/register" className="flex-1 border border-[#0071CE] text-[#0071CE] text-sm font-semibold py-2 rounded-full text-center hover:bg-blue-50 transition-colors">Register</Link>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+
             {/* ── Watchlist dropdown ── */}
             <div
               className="relative"
               onMouseEnter={() => { if (watchTimer.current) clearTimeout(watchTimer.current); setWatchlistOpen(true); }}
               onMouseLeave={() => { watchTimer.current = setTimeout(() => setWatchlistOpen(false), 200); }}
             >
-              <button className="flex items-center gap-1 text-white/80 hover:text-[#FFC220] transition-colors">
-                <Bell size={13} />
+              <button className="flex items-center gap-0.5 text-white/80 hover:text-[#FFC220] transition-colors">
                 <span className="font-semibold">Watchlist</span>
                 <ChevronDown size={11} className={`transition-transform duration-200 ${watchlistOpen ? "rotate-180" : ""}`} />
               </button>
@@ -272,7 +328,6 @@ export function Header() {
                     <span className="font-bold text-sm text-gray-900">Watchlist</span>
                     <Link href="/favorites" className="text-[#0071CE] text-xs font-semibold hover:underline">Go to Watchlist</Link>
                   </div>
-
                   {isAuthenticated ? (
                     <div>
                       <p className="text-xs text-gray-500 px-4 pt-3 pb-1 font-medium uppercase tracking-wide">Recently watched</p>
