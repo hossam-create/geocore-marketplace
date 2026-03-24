@@ -1,24 +1,194 @@
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import {
   Search, User, LogOut, Store, LayoutDashboard,
   ChevronDown, ShoppingCart, Menu, MapPin, Camera, Bell,
-  SlidersHorizontal,
+  SlidersHorizontal, ChevronRight,
 } from "lucide-react";
 import { useAuthStore } from "@/store/auth";
 import { formatPrice } from "@/lib/utils";
 
+/* ─── Mega Menu Data ─── */
+interface MegaMenuData {
+  popular: { label: string; href: string }[];
+  more: { label: string; href: string }[];
+  promo: { title: string; subtitle: string; cta: string; imgSeed: string; href: string; accent: string };
+}
+
+const MEGA_MENUS: Record<string, MegaMenuData> = {
+  electronics: {
+    popular: [
+      { label: "Smartphones & Accessories", href: "/listings?category=electronics&q=smartphone" },
+      { label: "Laptops & Computers", href: "/listings?category=electronics&q=laptop" },
+      { label: "Tablets", href: "/listings?category=electronics&q=tablet" },
+      { label: "Cameras & Photography", href: "/listings?category=electronics&q=camera" },
+      { label: "Smart Home Devices", href: "/listings?category=electronics&q=smart+home" },
+      { label: "TV & Audio", href: "/listings?category=electronics&q=tv" },
+      { label: "Refurbished Electronics", href: "/listings?category=electronics&q=refurbished" },
+    ],
+    more: [
+      { label: "Apple", href: "/listings?category=electronics&q=apple" },
+      { label: "Samsung", href: "/listings?category=electronics&q=samsung" },
+      { label: "Sony", href: "/listings?category=electronics&q=sony" },
+      { label: "Xiaomi", href: "/listings?category=electronics&q=xiaomi" },
+      { label: "Gaming Consoles", href: "/listings?category=gaming" },
+      { label: "Flash Deals", href: "/listings?category=electronics&sort=price_asc" },
+    ],
+    promo: { title: "Electronics", subtitle: "Smart devices, always with you.", cta: "Explore now", imgSeed: "smartphone-laptop-tech", href: "/listings?category=electronics", accent: "#0071CE" },
+  },
+  vehicles: {
+    popular: [
+      { label: "Cars — Sedans & Saloon", href: "/listings?category=vehicles&q=sedan" },
+      { label: "SUVs & 4WD", href: "/listings?category=vehicles&q=suv" },
+      { label: "Motorcycles", href: "/listings?category=vehicles&q=motorcycle" },
+      { label: "Boats & Marine", href: "/listings?category=vehicles&q=boat" },
+      { label: "Heavy Vehicles & Trucks", href: "/listings?category=vehicles&q=truck" },
+      { label: "Vehicle Parts", href: "/listings?category=vehicles&q=parts" },
+      { label: "Electric Vehicles", href: "/listings?category=vehicles&q=electric" },
+    ],
+    more: [
+      { label: "Toyota", href: "/listings?category=vehicles&q=toyota" },
+      { label: "BMW", href: "/listings?category=vehicles&q=bmw" },
+      { label: "Mercedes-Benz", href: "/listings?category=vehicles&q=mercedes" },
+      { label: "Nissan", href: "/listings?category=vehicles&q=nissan" },
+      { label: "Auctions Only", href: "/auctions" },
+      { label: "New Arrivals", href: "/listings?category=vehicles&sort=newest" },
+    ],
+    promo: { title: "Vehicles", subtitle: "Find your next car in the GCC.", cta: "Browse vehicles", imgSeed: "luxury-car-road-gcc", href: "/listings?category=vehicles", accent: "#1e40af" },
+  },
+  clothing: {
+    popular: [
+      { label: "Women's Clothing", href: "/listings?category=clothing&q=women" },
+      { label: "Men's Fashion", href: "/listings?category=clothing&q=men" },
+      { label: "Abayas & Kaftans", href: "/listings?category=clothing&q=abaya" },
+      { label: "Shoes & Footwear", href: "/listings?category=clothing&q=shoes" },
+      { label: "Bags & Purses", href: "/listings?category=clothing&q=bag" },
+      { label: "Kids' Clothing", href: "/listings?category=clothing&q=kids" },
+      { label: "Luxury Fashion", href: "/listings?category=clothing&q=luxury" },
+    ],
+    more: [
+      { label: "Gucci", href: "/listings?category=clothing&q=gucci" },
+      { label: "Chanel", href: "/listings?category=clothing&q=chanel" },
+      { label: "Nike & Adidas", href: "/listings?category=clothing&q=nike" },
+      { label: "Louis Vuitton", href: "/listings?category=clothing&q=louis+vuitton" },
+      { label: "New Arrivals", href: "/listings?category=clothing&sort=newest" },
+      { label: "On Sale", href: "/listings?category=clothing&sort=price_asc" },
+    ],
+    promo: { title: "Fashion", subtitle: "Top brands. Unbeatable prices.", cta: "Shop fashion", imgSeed: "fashion-dress-luxury-gcc", href: "/listings?category=clothing", accent: "#7c3aed" },
+  },
+  "real-estate": {
+    popular: [
+      { label: "Apartments for Sale", href: "/listings?category=real-estate&q=apartment+sale" },
+      { label: "Villas & Houses", href: "/listings?category=real-estate&q=villa" },
+      { label: "Apartments for Rent", href: "/listings?category=real-estate&q=apartment+rent" },
+      { label: "Commercial Properties", href: "/listings?category=real-estate&q=commercial" },
+      { label: "Land & Plots", href: "/listings?category=real-estate&q=land" },
+      { label: "Off-Plan Projects", href: "/listings?category=real-estate&q=off+plan" },
+      { label: "Holiday Homes", href: "/listings?category=real-estate&q=holiday" },
+    ],
+    more: [
+      { label: "Dubai", href: "/listings?category=real-estate&city=Dubai" },
+      { label: "Abu Dhabi", href: "/listings?category=real-estate&city=Abu+Dhabi" },
+      { label: "Riyadh", href: "/listings?category=real-estate&city=Riyadh" },
+      { label: "Kuwait City", href: "/listings?category=real-estate&city=Kuwait+City" },
+      { label: "Doha", href: "/listings?category=real-estate&city=Doha" },
+      { label: "New Projects", href: "/listings?category=real-estate&sort=newest" },
+    ],
+    promo: { title: "Real Estate", subtitle: "Premium properties across the GCC.", cta: "Find property", imgSeed: "dubai-skyline-luxury-apartment", href: "/listings?category=real-estate", accent: "#059669" },
+  },
+  jewelry: {
+    popular: [
+      { label: "Gold Jewelry", href: "/listings?category=jewelry&q=gold" },
+      { label: "Diamond Rings", href: "/listings?category=jewelry&q=diamond+ring" },
+      { label: "Luxury Watches", href: "/listings?category=jewelry&q=watch" },
+      { label: "Necklaces & Chains", href: "/listings?category=jewelry&q=necklace" },
+      { label: "Bracelets", href: "/listings?category=jewelry&q=bracelet" },
+      { label: "Earrings", href: "/listings?category=jewelry&q=earring" },
+      { label: "Gemstones", href: "/listings?category=jewelry&q=gemstone" },
+    ],
+    more: [
+      { label: "Rolex", href: "/listings?category=jewelry&q=rolex" },
+      { label: "Cartier", href: "/listings?category=jewelry&q=cartier" },
+      { label: "Patek Philippe", href: "/listings?category=jewelry&q=patek" },
+      { label: "Tiffany & Co.", href: "/listings?category=jewelry&q=tiffany" },
+      { label: "Live Auctions", href: "/auctions" },
+      { label: "New Arrivals", href: "/listings?category=jewelry&sort=newest" },
+    ],
+    promo: { title: "Jewelry & Watches", subtitle: "Authentic luxury from trusted sellers.", cta: "Browse jewelry", imgSeed: "rolex-gold-watch-diamond", href: "/listings?category=jewelry", accent: "#b45309" },
+  },
+  furniture: {
+    popular: [
+      { label: "Sofas & Living Room", href: "/listings?category=furniture&q=sofa" },
+      { label: "Bedroom Sets", href: "/listings?category=furniture&q=bedroom" },
+      { label: "Dining Tables", href: "/listings?category=furniture&q=dining" },
+      { label: "Office Furniture", href: "/listings?category=furniture&q=office" },
+      { label: "Kitchen Appliances", href: "/listings?category=furniture&q=kitchen" },
+      { label: "Outdoor & Garden", href: "/listings?category=furniture&q=outdoor" },
+      { label: "Home Decor", href: "/listings?category=furniture&q=decor" },
+    ],
+    more: [
+      { label: "IKEA", href: "/listings?category=furniture&q=ikea" },
+      { label: "Ashley", href: "/listings?category=furniture&q=ashley" },
+      { label: "Used Furniture", href: "/listings?category=furniture&condition=used" },
+      { label: "New Condition", href: "/listings?category=furniture&condition=new" },
+      { label: "Flash Deals", href: "/listings?category=furniture&sort=price_asc" },
+      { label: "New Arrivals", href: "/listings?category=furniture&sort=newest" },
+    ],
+    promo: { title: "Furniture & Home", subtitle: "Style your space for less.", cta: "Shop home", imgSeed: "living-room-sofa-modern", href: "/listings?category=furniture", accent: "#0071CE" },
+  },
+  sports: {
+    popular: [
+      { label: "Fitness Equipment", href: "/listings?category=sports&q=fitness" },
+      { label: "Football & Soccer", href: "/listings?category=sports&q=football" },
+      { label: "Cycling", href: "/listings?category=sports&q=cycling" },
+      { label: "Swimming & Water Sports", href: "/listings?category=sports&q=swimming" },
+      { label: "Gym Equipment", href: "/listings?category=sports&q=gym" },
+      { label: "Outdoor & Camping", href: "/listings?category=sports&q=camping" },
+      { label: "Sports Clothing", href: "/listings?category=sports&q=sportswear" },
+    ],
+    more: [
+      { label: "Nike", href: "/listings?category=sports&q=nike" },
+      { label: "Adidas", href: "/listings?category=sports&q=adidas" },
+      { label: "Under Armour", href: "/listings?category=sports&q=under+armour" },
+      { label: "Used Equipment", href: "/listings?category=sports&condition=used" },
+      { label: "New Arrivals", href: "/listings?category=sports&sort=newest" },
+      { label: "Deals", href: "/listings?category=sports&sort=price_asc" },
+    ],
+    promo: { title: "Sports & Outdoors", subtitle: "Equipment for every sport.", cta: "Shop sports", imgSeed: "sports-fitness-gym-dubai", href: "/listings?category=sports", accent: "#16a34a" },
+  },
+  gaming: {
+    popular: [
+      { label: "PlayStation 5", href: "/listings?category=gaming&q=ps5" },
+      { label: "Xbox Series X|S", href: "/listings?category=gaming&q=xbox" },
+      { label: "Nintendo Switch", href: "/listings?category=gaming&q=nintendo" },
+      { label: "PC Gaming", href: "/listings?category=gaming&q=gaming+pc" },
+      { label: "Games & Titles", href: "/listings?category=gaming&q=game+disc" },
+      { label: "Controllers", href: "/listings?category=gaming&q=controller" },
+      { label: "Gaming Chairs", href: "/listings?category=gaming&q=gaming+chair" },
+    ],
+    more: [
+      { label: "Sony PlayStation", href: "/listings?category=gaming&q=sony" },
+      { label: "Microsoft Xbox", href: "/listings?category=gaming&q=microsoft" },
+      { label: "Nintendo", href: "/listings?category=gaming&q=nintendo" },
+      { label: "VR Headsets", href: "/listings?category=gaming&q=vr" },
+      { label: "Auctions", href: "/auctions" },
+      { label: "New Arrivals", href: "/listings?category=gaming&sort=newest" },
+    ],
+    promo: { title: "Gaming", subtitle: "Level up your game.", cta: "Shop gaming", imgSeed: "ps5-controller-gaming-setup", href: "/listings?category=gaming", accent: "#7c3aed" },
+  },
+};
+
 const CATEGORY_LINKS = [
-  { label: "⚡ Auctions", href: "/auctions" },
-  { label: "Electronics", href: "/listings?category=electronics" },
-  { label: "Vehicles", href: "/listings?category=vehicles" },
-  { label: "Fashion", href: "/listings?category=clothing" },
-  { label: "Real Estate", href: "/listings?category=real-estate" },
-  { label: "Jewelry", href: "/listings?category=jewelry" },
-  { label: "Furniture", href: "/listings?category=furniture" },
-  { label: "Sports", href: "/listings?category=sports" },
-  { label: "Gaming", href: "/listings?category=gaming" },
-  { label: "🏪 Stores", href: "/stores" },
+  { label: "⚡ Auctions", href: "/auctions", key: null },
+  { label: "Electronics", href: "/listings?category=electronics", key: "electronics" },
+  { label: "Vehicles", href: "/listings?category=vehicles", key: "vehicles" },
+  { label: "Fashion", href: "/listings?category=clothing", key: "clothing" },
+  { label: "Real Estate", href: "/listings?category=real-estate", key: "real-estate" },
+  { label: "Jewelry", href: "/listings?category=jewelry", key: "jewelry" },
+  { label: "Furniture", href: "/listings?category=furniture", key: "furniture" },
+  { label: "Sports", href: "/listings?category=sports", key: "sports" },
+  { label: "Gaming", href: "/listings?category=gaming", key: "gaming" },
+  { label: "🏪 Stores", href: "/stores", key: null },
 ];
 
 const ALL_CATS = [
@@ -26,10 +196,90 @@ const ALL_CATS = [
   "Fashion", "Furniture", "Jewelry", "Tools", "Gaming", "Books", "Sports",
 ];
 
+/* ─── Mega Dropdown ─── */
+function MegaDropdown({ data }: { data: MegaMenuData }) {
+  return (
+    <div className="absolute top-full left-0 z-50 pt-1 w-[700px]">
+      <div className="bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden flex">
+
+        {/* Popular subcategories */}
+        <div className="w-56 border-r border-gray-100 p-5 shrink-0">
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
+            Most popular
+          </p>
+          <ul className="space-y-0.5">
+            {data.popular.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 px-2 py-1.5 rounded-lg transition-colors group"
+                >
+                  <ChevronRight size={12} className="text-gray-300 group-hover:text-[#0071CE] shrink-0" />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* More categories */}
+        <div className="w-48 border-r border-gray-100 p-5 shrink-0">
+          <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-3">
+            More categories
+          </p>
+          <ul className="space-y-0.5">
+            {data.more.map((item) => (
+              <li key={item.label}>
+                <Link
+                  href={item.href}
+                  className="flex items-center gap-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 px-2 py-1.5 rounded-lg transition-colors group"
+                >
+                  <ChevronRight size={12} className="text-gray-300 group-hover:text-[#0071CE] shrink-0" />
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        {/* Promo card */}
+        <div className="flex-1 p-4 flex items-stretch">
+          <Link
+            href={data.promo.href}
+            className="flex-1 rounded-xl overflow-hidden relative group cursor-pointer"
+            style={{ background: `linear-gradient(135deg, ${data.promo.accent}22, ${data.promo.accent}44)` }}
+          >
+            <img
+              src={`https://picsum.photos/seed/${data.promo.imgSeed}/400/280`}
+              alt={data.promo.title}
+              className="absolute inset-0 w-full h-full object-cover opacity-40 group-hover:opacity-50 transition-opacity"
+            />
+            <div className="relative z-10 p-5 h-full flex flex-col justify-between">
+              <div>
+                <h3 className="text-xl font-black text-gray-900 leading-tight">{data.promo.title}</h3>
+                <p className="text-sm text-gray-700 mt-1 leading-relaxed">{data.promo.subtitle}</p>
+              </div>
+              <span
+                className="mt-4 inline-flex items-center gap-1.5 text-sm font-bold px-4 py-2 rounded-full text-white transition-all w-fit"
+                style={{ backgroundColor: data.promo.accent }}
+              >
+                {data.promo.cta} <ChevronRight size={13} />
+              </span>
+            </div>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ─── Main Header ─── */
 export function Header() {
   const [query, setQuery] = useState("");
   const [selectedCat, setSelectedCat] = useState("All Categories");
   const [catOpen, setCatOpen] = useState(false);
+  const [activeMenu, setActiveMenu] = useState<string | null>(null);
+  const menuTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [, navigate] = useLocation();
   const { user, isAuthenticated, logout } = useAuthStore();
 
@@ -39,14 +289,21 @@ export function Header() {
     else navigate("/listings");
   };
 
+  const openMenu = (key: string | null) => {
+    if (menuTimeout.current) clearTimeout(menuTimeout.current);
+    if (key) setActiveMenu(key);
+  };
+
+  const closeMenu = () => {
+    menuTimeout.current = setTimeout(() => setActiveMenu(null), 150);
+  };
+
   return (
     <header className="bg-[#0071CE] sticky top-0 z-50 shadow-md">
 
       {/* ── Top utility bar ── */}
       <div className="bg-[#004F9A] text-white/80 text-xs">
         <div className="max-w-7xl mx-auto px-4 flex items-center justify-between h-7">
-
-          {/* Left: Sign in links + quick nav */}
           <div className="flex items-center gap-4">
             {isAuthenticated ? (
               <span className="text-white/90">
@@ -64,26 +321,16 @@ export function Header() {
             <Link href="/stores" className="hover:text-white transition-colors">Stores</Link>
             <Link href="#" className="hover:text-white transition-colors">Help & Contact</Link>
           </div>
-
-          {/* Right: Ship to + WATCH LIST + Cart + balance */}
           <div className="flex items-center gap-4">
             <span className="flex items-center gap-1 text-white/70">
               <MapPin size={10} /> Ship to: UAE
             </span>
             <span className="text-white/30">|</span>
-            <Link
-              href="/favorites"
-              className="flex items-center gap-1.5 text-white/80 hover:text-[#FFC220] transition-colors font-semibold tracking-wide"
-            >
-              <Bell size={12} />
-              WATCH LIST
+            <Link href="/favorites" className="flex items-center gap-1.5 text-white/80 hover:text-[#FFC220] transition-colors font-semibold tracking-wide">
+              <Bell size={12} /> WATCH LIST
             </Link>
-            <Link
-              href="/cart"
-              className="flex items-center gap-1.5 text-white/80 hover:text-[#FFC220] transition-colors"
-            >
-              <ShoppingCart size={12} />
-              Cart
+            <Link href="/cart" className="flex items-center gap-1.5 text-white/80 hover:text-[#FFC220] transition-colors">
+              <ShoppingCart size={12} /> Cart
             </Link>
             {isAuthenticated && (
               <Link href="/wallet" className="text-[#FFC220] font-bold">
@@ -96,13 +343,9 @@ export function Header() {
 
       {/* ── Main header ── */}
       <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-3">
-
-        {/* Hamburger + Logo */}
         <div className="flex items-center gap-3 shrink-0">
           <button className="hidden md:flex items-center gap-1.5 text-white/90 hover:text-white text-sm font-medium transition-colors">
-            <Menu size={18} />
-            <span className="hidden lg:inline">Departments</span>
-            <ChevronDown size={12} />
+            <Menu size={18} /> <span className="hidden lg:inline">Departments</span> <ChevronDown size={12} />
           </button>
           <Link href="/" className="shrink-0">
             <span className="text-white font-black text-2xl tracking-tight">
@@ -115,7 +358,6 @@ export function Header() {
         <div className="flex-1 flex items-center gap-2 max-w-3xl">
           <form onSubmit={handleSearch} className="flex-1 flex">
             <div className="flex flex-1 bg-white rounded-full overflow-hidden shadow-inner">
-              {/* Category dropdown */}
               <div className="relative shrink-0 hidden sm:block">
                 <button
                   type="button"
@@ -140,8 +382,6 @@ export function Header() {
                   </div>
                 )}
               </div>
-
-              {/* Text input */}
               <input
                 type="text"
                 value={query}
@@ -160,19 +400,16 @@ export function Header() {
               <Search size={15} /> Search
             </button>
           </form>
-
-          {/* Advanced search link */}
           <Link
             href="/advanced-search"
             className="shrink-0 flex items-center gap-1 text-white/80 hover:text-white text-xs font-medium transition-colors whitespace-nowrap"
-            title="Advanced Search"
           >
             <SlidersHorizontal size={14} />
             <span className="hidden lg:inline">Advanced</span>
           </Link>
         </div>
 
-        {/* Right icons — account only */}
+        {/* Right icons */}
         <div className="flex items-center gap-2 shrink-0 text-white">
           {isAuthenticated ? (
             <>
@@ -205,17 +442,31 @@ export function Header() {
         </div>
       </div>
 
-      {/* ── Category nav bar (white) — no "All Listings" ── */}
+      {/* ── Category nav bar with Mega Menu ── */}
       <div className="bg-white border-b border-gray-100 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 flex items-center gap-0.5 overflow-x-auto scrollbar-none py-0.5">
           {CATEGORY_LINKS.map((item) => (
-            <Link
+            <div
               key={item.href}
-              href={item.href}
-              className="whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium"
+              className="relative"
+              onMouseEnter={() => openMenu(item.key)}
+              onMouseLeave={closeMenu}
             >
-              {item.label}
-            </Link>
+              <Link
+                href={item.href}
+                className={`whitespace-nowrap px-3.5 py-2 text-sm text-gray-700 hover:text-[#0071CE] hover:bg-blue-50 rounded-md transition-all font-medium flex items-center gap-1 ${activeMenu === item.key ? "text-[#0071CE] bg-blue-50" : ""}`}
+              >
+                {item.label}
+                {item.key && <ChevronDown size={11} className={`transition-transform ${activeMenu === item.key ? "rotate-180" : ""}`} />}
+              </Link>
+
+              {/* Mega Dropdown */}
+              {item.key && activeMenu === item.key && MEGA_MENUS[item.key] && (
+                <div onMouseEnter={() => openMenu(item.key)} onMouseLeave={closeMenu}>
+                  <MegaDropdown data={MEGA_MENUS[item.key]} />
+                </div>
+              )}
+            </div>
           ))}
         </div>
       </div>
