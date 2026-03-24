@@ -473,8 +473,8 @@ export function Header() {
         </div>
       </div>
 
-      {/* ── Category nav bar — light gray outer, white boxes inner (Walmart style) ── */}
-      <div className="bg-[#f2f2f2] border-b border-gray-300">
+      {/* ── Category nav bar — light blue outer (Walmart: #E9F1FE), white boxes inner ── */}
+      <div className="bg-[#EAF2FF] border-b border-[#cde0ff]">
         <div className="max-w-7xl mx-auto px-4 flex items-center gap-1.5 py-1.5 overflow-x-auto scrollbar-none">
           {/* Departments – bordered white box */}
           <button

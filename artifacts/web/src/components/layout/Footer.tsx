@@ -83,7 +83,7 @@ export function Footer() {
                   <li key={link.label}>
                     <Link
                       href={link.href}
-                      className="text-sm text-white/55 hover:text-white transition-colors"
+                      className="text-sm text-white/75 hover:text-white transition-colors"
                     >
                       {link.label}
                     </Link>
@@ -108,7 +108,7 @@ export function Footer() {
                 <a
                   key={s.label}
                   href={s.href}
-                  className="flex items-center gap-1.5 text-white/55 hover:text-white transition-colors text-sm"
+                  className="flex items-center gap-1.5 text-white/75 hover:text-white transition-colors text-sm"
                 >
                   {s.icon}
                   <span className="hidden sm:inline">{s.label}</span>
@@ -136,12 +136,12 @@ export function Footer() {
         <div className="max-w-7xl mx-auto px-4 py-4">
           <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 mb-3">
             {BOTTOM_LINKS.map((t) => (
-              <a key={t} href="#" className="text-xs text-white/50 hover:text-white transition-colors">
+              <a key={t} href="#" className="text-xs text-white/70 hover:text-white transition-colors">
                 {t}
               </a>
             ))}
           </div>
-          <p className="text-center text-xs text-white/40">
+          <p className="text-center text-xs text-white/65">
             © {new Date().getFullYear()} GeoCore Inc. All rights reserved. · GCC Marketplace · The GeoCore name, logo, and related marks are trademarks of GeoCore Inc.
           </p>
         </div>
