@@ -248,7 +248,7 @@ export function Header() {
             )}
             <span className="text-white/30">|</span>
             <Link href="/auctions" className="hover:text-white transition-colors">Daily Deals</Link>
-            <Link href="/stores" className="hover:text-white transition-colors">Stores</Link>
+            <Link href="/stores" className="hover:text-white transition-colors">Brand Outlet</Link>
             <Link href="#" className="hover:text-white transition-colors">Help & Contact</Link>
           </div>
           <div className="flex items-center gap-4">
