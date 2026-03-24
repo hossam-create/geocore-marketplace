@@ -474,20 +474,17 @@ export function Header() {
       </div>
 
       {/* ── Category nav bar ── */}
-      <div className="bg-white border-b border-gray-100 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 flex items-center gap-1.5 py-1 overflow-x-auto scrollbar-none">
-          {/* Departments button – first in nav, boxed style */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-7xl mx-auto px-4 flex items-center gap-0 py-0 overflow-x-auto scrollbar-none h-10">
+          {/* Departments – boxed like Walmart */}
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap shrink-0 px-3 py-1.5 text-sm flex items-center gap-1.5 rounded border transition-all ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE] bg-blue-50" : "border-gray-300 text-gray-700 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+            className={`whitespace-nowrap shrink-0 h-7 px-3 text-[13px] flex items-center gap-1.5 rounded border transition-colors mr-2 ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-500 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
-            <Menu size={14} />
             Departments
-            <ChevronDown size={11} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
+            <ChevronDown size={12} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
           </button>
-
-          <span className="text-gray-200 shrink-0">|</span>
 
           {CATEGORY_LINKS.map((item) => (
             <button
@@ -495,20 +492,20 @@ export function Header() {
               onMouseEnter={() => openMenu(item.key)}
               onMouseLeave={scheduleClose}
               onClick={() => navigate(item.href)}
-              className={`whitespace-nowrap px-3 py-1.5 text-sm text-gray-700 hover:text-[#0071CE] rounded border transition-all flex items-center gap-1 ${activeMenu === item.key && item.key ? "border-[#0071CE] text-[#0071CE] bg-blue-50" : "border-transparent hover:border-gray-300"}`}
+              className={`whitespace-nowrap px-3.5 h-full text-[13px] transition-colors flex items-center gap-1 border-b-2 ${activeMenu === item.key && item.key ? "text-[#0071CE] border-[#0071CE]" : "text-gray-800 border-transparent hover:text-[#0071CE]"}`}
             >
               {item.label}
             </button>
           ))}
 
-          {/* More button */}
+          {/* More button – boxed like Departments */}
           <button
             onMouseEnter={() => openMenu("more")}
             onMouseLeave={scheduleClose}
-            className={`whitespace-nowrap ml-auto px-3 py-1.5 text-sm flex items-center gap-1 rounded border transition-all ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE] bg-blue-50" : "border-gray-300 text-gray-700 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
+            className={`whitespace-nowrap ml-auto shrink-0 h-7 px-3 text-[13px] flex items-center gap-1 rounded border transition-colors ${moreMenuOpen ? "border-[#0071CE] text-[#0071CE]" : "border-gray-500 text-gray-800 hover:border-[#0071CE] hover:text-[#0071CE]"}`}
           >
             More
-            <ChevronDown size={11} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
+            <ChevronDown size={12} className={`transition-transform duration-200 ${moreMenuOpen ? "rotate-180" : ""}`} />
           </button>
         </div>
       </div>
