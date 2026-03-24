@@ -116,6 +116,31 @@ React + Vite web frontend for GCC marketplace. Pre-installed: TanStack Query, Ra
 - All pages with auth requirements redirect to `/login?next=<page>` when unauthenticated
 - Preview path: `/web/` · Port: 22333
 
+### `artifacts/admin` (`@workspace/admin`)
+
+React + Vite + shadcn admin dashboard. Pages: Dashboard, Listings, Auctions, Users, KYC Verification, Reports, Payments, Pricing, Categories, Storefronts, Settings.
+
+- KYC page (`pages/kyc.tsx`) — full admin KYC review UI with stat cards, data table, document viewer, approve/reject actions
+- Layout sidebar shows pending KYC badge count fetched from API
+- AI Bid Suggestions available via `POST /api/v1/ai/predict`
+- API: Express api-server running locally (mock data) + real Go backend on production
+
+### `artifacts/api-server` routes (extended)
+
+Additional local development routes:
+- `routes/kyc.ts` — KYC CRUD (stats, list, getOne, approve, reject, under-review) with 4 mock profiles
+- `routes/ai-pricing.ts` — AI pricing endpoints (predict, strategies, categories) — TypeScript port of Python engine
+
+### GitHub repo: `hossam-create/geocore-next` (Go backend)
+
+Production Go backend with all 8 phases + new integrations:
+- `backend/internal/kyc/` — KYCProfile, KYCDocument, KYCAuditLog models + full CRUD handler + RequireKYC middleware
+- `backend/internal/auctions/ai_pricing_client.go` — HTTP client for Python AI pricing service
+- `ai-service/` — Python Flask pricing microservice (inspired by T51-AI-Bidding-and-Auction-Pricing-Agent)
+  - Endpoints: POST /predict, GET /strategies, GET /categories, GET /health
+  - Statistical model: urgency score + competition pressure + category multipliers
+  - GCC currency rounding (AED/SAR/KWD/QAR/BHD/OMR)
+
 ### `scripts` (`@workspace/scripts`)
 
 Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.

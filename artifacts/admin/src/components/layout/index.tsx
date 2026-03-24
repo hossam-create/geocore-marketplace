@@ -4,12 +4,27 @@ import { useAuth, useLogout } from "@/hooks/use-auth";
 import { 
   LayoutDashboard, Tag, Hammer, Store, FolderOpen, 
   Users, ShieldAlert, CreditCard, DollarSign, 
-  Settings, Bell, Globe, Search, ChevronRight
+  Settings, Bell, Globe, Search, ChevronRight, ShieldCheck
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { useListings } from "@/hooks/use-listings";
 import { useReports } from "@/hooks/use-reports";
+import { useQuery } from "@tanstack/react-query";
+
+const API = import.meta.env.VITE_API_URL ?? "http://localhost:3001/api";
+
+function useKYCPending() {
+  return useQuery({
+    queryKey: ["kyc-stats"],
+    queryFn: async () => {
+      const r = await fetch(`${API}/v1/kyc/admin/stats`);
+      const j = await r.json();
+      return (j.data?.pending ?? 0) + (j.data?.under_review ?? 0);
+    },
+    refetchInterval: 30000,
+  });
+}
 
 const navigation = [
   {
@@ -31,6 +46,7 @@ const navigation = [
     section: "USERS",
     items: [
       { icon: Users, label: "Customers", path: "/users" },
+      { icon: ShieldCheck, label: "KYC Verification", path: "/kyc", badge: "kyc" },
       { icon: ShieldAlert, label: "Reports", path: "/reports", badge: "reports" },
     ]
   },
@@ -56,6 +72,7 @@ function Sidebar() {
   
   const { data: listingsData } = useListings("pending", "", 1);
   const { data: reportsData } = useReports("pending");
+  const { data: kycPending } = useKYCPending();
 
   return (
     <aside className="w-64 fixed inset-y-0 left-0 bg-sidebar flex flex-col z-20">
@@ -85,7 +102,7 @@ function Sidebar() {
                 let badgeCount = 0;
                 if (item.badge === "listings") badgeCount = listingsData?.pending_count || 0;
                 if (item.badge === "reports") badgeCount = reportsData?.pending_count || 0;
-                // mock live auctions count
+                if (item.badge === "kyc") badgeCount = (kycPending as number) || 0;
                 if (item.badge === "auctions") badgeCount = 12;
 
                 return (

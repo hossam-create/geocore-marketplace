@@ -18,6 +18,7 @@ import Categories from "./pages/categories";
 import Storefronts from "./pages/storefronts";
 import Settings from "./pages/settings";
 import ListingDetailPage from "./pages/listing-detail";
+import KYC from "./pages/kyc";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -64,6 +65,9 @@ function Router() {
       </Route>
       <Route path="/settings">
         <AdminLayout><Settings /></AdminLayout>
+      </Route>
+      <Route path="/kyc">
+        <AdminLayout><KYC /></AdminLayout>
       </Route>
       <Route component={NotFound} />
     </Switch>
