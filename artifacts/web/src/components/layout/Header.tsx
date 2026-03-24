@@ -252,11 +252,14 @@ export function Header() {
               <MapPin size={10} /> Ship to: UAE
             </span>
             <span className="text-white/30">|</span>
-            <Link href="/favorites" className="flex items-center gap-1.5 text-white/80 hover:text-[#FFC220] transition-colors font-semibold tracking-wide">
-              <Bell size={12} /> WATCH LIST
+            <Link href="/favorites" className="flex items-center text-white/80 hover:text-[#FFC220] transition-colors">
+              <Bell size={13} />
             </Link>
-            <Link href="/cart" className="flex items-center gap-1.5 text-white/80 hover:text-[#FFC220] transition-colors">
-              <ShoppingCart size={12} /> Cart
+            <Link href="/favorites" className="text-white/80 hover:text-[#FFC220] transition-colors font-semibold tracking-wide">
+              WATCH LIST
+            </Link>
+            <Link href="/cart" className="flex items-center text-white/80 hover:text-[#FFC220] transition-colors">
+              <ShoppingCart size={13} />
             </Link>
             {isAuthenticated && (
               <Link href="/wallet" className="text-[#FFC220] font-bold">
