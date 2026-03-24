@@ -8,6 +8,7 @@ import { Search, UserPlus, Users as UsersIcon, ShieldAlert, BadgeCheck, MoreVert
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { format } from "date-fns";
 import { useToast } from "@/hooks/use-toast";
+import { PageLayout } from "@/components/layout";
 
 export default function UsersPage() {
   const [search, setSearch] = useState("");
@@ -16,9 +17,7 @@ export default function UsersPage() {
   const { toast } = useToast();
 
   return (
-    <div className="space-y-6">
-      <h1 className="text-3xl font-bold font-display tracking-tight text-foreground">Users Management</h1>
-
+    <PageLayout title="Users Management">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <Card className="p-5 border-none shadow-sm flex items-center gap-4">
           <div className="w-12 h-12 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center"><UsersIcon /></div>
@@ -118,6 +117,6 @@ export default function UsersPage() {
           </tbody>
         </table>
       </Card>
-    </div>
+    </PageLayout>
   );
 }

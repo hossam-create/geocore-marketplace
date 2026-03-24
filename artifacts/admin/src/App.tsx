@@ -17,6 +17,7 @@ import Pricing from "./pages/pricing";
 import Categories from "./pages/categories";
 import Storefronts from "./pages/storefronts";
 import Settings from "./pages/settings";
+import ListingDetailPage from "./pages/listing-detail";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -36,6 +37,9 @@ function Router() {
       </Route>
       <Route path="/listings">
         <AdminLayout><Listings /></AdminLayout>
+      </Route>
+      <Route path="/listings/:id">
+        <AdminLayout><ListingDetailPage /></AdminLayout>
       </Route>
       <Route path="/auctions">
         <AdminLayout><Auctions /></AdminLayout>
